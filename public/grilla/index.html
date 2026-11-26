@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grilla de Redes</title>
+<style>
+:root {
+  --bg: #f5f6fa; --panel: #ffffff; --panel2: #f0f2f7; --line: #dde1ea;
+  --text: #1c2233; --muted: #6b7489; --accent: #5b4cf0; --accent-soft: #ecebff;
+  --danger: #e0324b; --radius: 10px; --shadow: 0 10px 30px rgba(20, 25, 45, .15);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e121b; --panel: #161b27; --panel2: #1d2333; --line: #2a3246;
+    --text: #e7ebf4; --muted: #8c96ad; --accent: #8b7fff; --accent-soft: #252347;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e121b; --panel: #161b27; --panel2: #1d2333; --line: #2a3246;
+  --text: #e7ebf4; --muted: #8c96ad; --accent: #8b7fff; --accent-soft: #252347;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+/* ---------- barra superior */
+header {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5;
+}
+header h1 { font-size: 17px; margin: 0 12px 0 0; white-space: nowrap; }
+header h1 span { color: var(--accent); }
+.month-nav { display: flex; align-items: center; gap: 6px; }
+.month-label { font-weight: 650; font-size: 16px; min-width: 150px; text-align: center; }
+.spacer { flex: 1; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+  padding: 7px 12px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--panel2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); }
+.btn.icon { padding: 7px 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); padding: 7px 12px; cursor: pointer; }
+.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* ---------- filtros */
+.filters {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 10px; cursor: pointer; user-select: none; background: var(--panel); font-size: 13px;
+}
+.chip.off { opacity: .4; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.filters input[type=search], .filters select {
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); min-width: 0;
+}
+.stats { font-size: 12px; color: var(--muted); }
+
+main { padding: 16px; max-width: 1500px; margin: 0 auto; }
+
+/* ---------- calendario */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line);
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cal .dow { background: var(--panel2); padding: 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.day { background: var(--panel); min-height: 130px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.day.other { background: var(--panel2); }
+.day.other .num { opacity: .45; }
+.day.today .num { background: var(--accent); color: #fff; }
+.day.drop { outline: 2px dashed var(--accent); outline-offset: -3px; }
+.day-head { display: flex; align-items: center; justify-content: space-between; }
+.num { font-size: 12px; font-weight: 600; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+.add { opacity: 0; border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: var(--accent); padding: 0 4px; }
+.day:hover .add, .add:focus { opacity: 1; }
+.post {
+  border-radius: 6px; padding: 4px 6px 4px 8px; font-size: 12px; cursor: pointer; background: var(--panel2);
+  border-left: 4px solid var(--c, var(--accent)); display: flex; flex-direction: column; gap: 1px; min-width: 0;
+}
+.post:hover { filter: brightness(.96); }
+.post .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post .m { color: var(--muted); font-size: 11px; display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; }
+.post .nets { display: inline-flex; gap: 2px; }
+.post .nets .dot { width: 7px; height: 7px; }
+.post.dragging { opacity: .4; }
+.more { font-size: 11px; color: var(--accent); cursor: pointer; border: 0; background: none; text-align: left; padding: 2px; }
+
+/* ---------- estados */
+.st { font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.st-idea { background: #e8e9ee; color: #59607a; }
+.st-borrador { background: #fff1d6; color: #8a5a00; }
+.st-revision { background: #ffe1e6; color: #a3243b; }
+.st-aprobado { background: #dcf2ff; color: #0b5c8a; }
+.st-programado { background: #e6e2ff; color: #4b3cc9; }
+.st-publicado { background: #d9f5e5; color: #11713f; }
+
+/* ---------- agenda */
+.agenda { display: flex; flex-direction: column; gap: 14px; }
+.ag-day h3 { font-size: 13px; margin: 0 0 6px; color: var(--muted); }
+.ag-day.today h3 { color: var(--accent); }
+.ag-item {
+  display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: start; background: var(--panel);
+  border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 8px; padding: 10px 12px; cursor: pointer; margin-bottom: 6px;
+}
+.ag-item .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ag-item > div { min-width: 0; overflow-wrap: anywhere; }
+.ag-item .title { font-weight: 600; }
+.ag-item .copy { color: var(--muted); font-size: 13px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ag-item .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--panel2); display: inline-flex; gap: 4px; align-items: center; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+
+/* ---------- modal */
+.backdrop { position: fixed; inset: 0; background: rgba(10, 14, 25, .5); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 20; }
+.modal { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); width: 100%; max-width: 760px; }
+.modal-head { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); gap: 10px; }
+.modal-head h2 { margin: 0; font-size: 16px; flex: 1; }
+.modal-body { padding: 16px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.modal-foot { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 120px; line-height: 1.45; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.netpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.netpick .chip.on { background: var(--accent-soft); border-color: var(--accent); }
+.counter { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+.counter .over { color: var(--danger); font-weight: 700; }
+.preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid var(--line); margin-top: 6px; }
+.hint { font-size: 11px; color: var(--muted); }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 8px; z-index: 30; font-size: 13px; }
+
+/* ---------- responsive */
+@media (max-width: 760px) {
+  header h1 { width: 100%; }
+  .month-label { min-width: 120px; font-size: 15px; }
+  .day { min-height: 64px; padding: 3px; }
+  .post .t, .post .m { display: none; }
+  .post { padding: 0; height: 6px; border-left: 0; background: var(--c); }
+  .cal .dow { padding: 6px 2px; font-size: 10px; text-align: center; }
+  .add { display: none; }
+  .modal-body { grid-template-columns: 1fr; }
+  .ag-item { grid-template-columns: 48px 1fr; }
+  .ag-item .st { grid-column: 2; justify-self: start; }
+}
+@media print {
+  header .btn, .filters, .add { display: none !important; }
+  header { position: static; }
+  body { background: #fff; }
+  .day { min-height: 110px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📅 Grilla <span>de Redes</span></h1>
+  <div class="month-nav">
+    <button class="btn icon" id="prev" title="Mes anterior">‹</button>
+    <div class="month-label" id="monthLabel"></div>
+    <button class="btn icon" id="next" title="Mes siguiente">›</button>
+    <button class="btn" id="today">Hoy</button>
+  </div>
+  <div class="seg" id="viewSeg">
+    <button data-view="month" class="on">Mes</button>
+    <button data-view="agenda">Lista</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn primary" id="newPost">+ Nueva publicación</button>
+  <button class="btn" id="menuBtn" title="Importar / exportar">⋯</button>
+</header>
+
+<div class="filters">
+  <span id="netFilters" style="display:contents"></span>
+  <select id="statusFilter" title="Estado">
+    <option value="">Todos los estados</option>
+  </select>
+  <input type="search" id="search" placeholder="Buscar título, copy, campaña…">
+  <span class="spacer"></span>
+  <span class="stats" id="stats"></span>
+</div>
+
+<main>
+  <div id="monthView"></div>
+  <div id="agendaView" class="agenda hidden"></div>
+</main>
+
+<!-- Modal publicación -->
+<div class="backdrop hidden" id="postModal">
+  <form class="modal" id="postForm" autocomplete="off">
+    <div class="modal-head">
+      <h2 id="modalTitle">Nueva publicación</h2>
+      <button type="button" class="btn icon" data-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field full">
+        <label>Redes sociales *</label>
+        <div class="netpick" id="netPick"></div>
+      </div>
+      <div class="field full">
+        <label for="f-title">Título *</label>
+        <input id="f-title" required maxlength="140" placeholder="Ej: Lanzamiento campaña verano">
+      </div>
+      <div class="field">
+        <label>Fecha y hora *</label>
+        <div class="row2">
+          <input type="date" id="f-date" required>
+          <input type="time" id="f-time" value="10:00">
+        </div>
+      </div>
+      <div class="field">
+        <label>Formato / Estado</label>
+        <div class="row2">
+          <select id="f-format"></select>
+          <select id="f-status"></select>
+        </div>
+      </div>
+      <div class="field full">
+        <label for="f-copy">Copy</label>
+        <textarea id="f-copy" placeholder="Texto de la publicación…"></textarea>
+        <div class="counter" id="copyCounter"></div>
+      </div>
+      <div class="field">
+        <label for="f-hashtags">Hashtags</label>
+        <input id="f-hashtags" placeholder="#marca #verano">
+      </div>
+      <div class="field">
+        <label for="f-link">Link</label>
+        <input type="url" id="f-link" placeholder="https://…">
+      </div>
+      <div class="field">
+        <label for="f-campaign">Campaña / pilar de contenido</label>
+        <input id="f-campaign" list="campaignList" placeholder="Ej: Black Friday">
+        <datalist id="campaignList"></datalist>
+      </div>
+      <div class="field">
+        <label for="f-owner">Responsable</label>
+        <input id="f-owner" list="ownerList" placeholder="Nombre">
+        <datalist id="ownerList"></datalist>
+      </div>
+      <div class="field full">
+        <label for="f-media">Imagen / material gráfico (URL)</label>
+        <input type="url" id="f-media" placeholder="https://… (Drive, Canva, imagen)">
+        <img id="mediaPreview" class="preview-img hidden" alt="Vista previa">
+      </div>
+      <div class="field full">
+        <label for="f-notes">Notas internas</label>
+        <textarea id="f-notes" style="min-height:60px" placeholder="Indicaciones para diseño, aprobaciones, pauta…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn danger hidden" id="deleteBtn">Eliminar</button>
+      <button type="button" class="btn hidden" id="dupBtn">Duplicar</button>
+      <button type="button" class="btn hidden" id="copyBtn">Copiar texto</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button type="submit" class="btn primary">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal menú -->
+<div class="backdrop hidden" id="menuModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><h2>Datos de la grilla</h2><button type="button" class="btn icon" data-close>✕</button></div>
+    <div class="modal-body" style="grid-template-columns:1fr">
+      <p class="hint" style="margin:0">Las publicaciones se guardan en este navegador. Exporta un respaldo en JSON para moverlas a otro equipo o compartirlas.</p>
+      <button class="btn" id="exportJson">⬇ Exportar respaldo (JSON)</button>
+      <button class="btn" id="importJson">⬆ Importar respaldo (JSON)</button>
+      <button class="btn" id="exportCsv">⬇ Exportar mes visible (CSV / Excel)</button>
+      <button class="btn" id="printBtn">🖨 Imprimir / PDF del mes</button>
+      <button class="btn" id="themeBtn">🌓 Cambiar tema claro/oscuro</button>
+      <button class="btn danger" id="clearAll">Borrar todas las publicaciones</button>
+      <input type="file" id="fileInput" accept="application/json,.json" class="hidden">
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------------- configuración
+  const NETWORKS = {
+    instagram: { name: 'Instagram', color: '#e1306c', limit: 2200 },
+    facebook:  { name: 'Facebook',  color: '#1877f2', limit: 63206 },
+    x:         { name: 'X',         color: '#3a3f4b', limit: 280 },
+    linkedin:  { name: 'LinkedIn',  color: '#0a66c2', limit: 3000 },
+    tiktok:    { name: 'TikTok',    color: '#00b2a9', limit: 2200 },
+    youtube:   { name: 'YouTube',   color: '#ff0000', limit: 5000 },
+    threads:   { name: 'Threads',   color: '#7b5cff', limit: 500 },
+    whatsapp:  { name: 'WhatsApp',  color: '#25d366', limit: 700 },
+  };
+  const FORMATS = ['Post', 'Carrusel', 'Reel', 'Historia', 'Video', 'Live', 'Artículo', 'Encuesta'];
+  const STATUSES = {
+    idea: 'Idea', borrador: 'Borrador', revision: 'En revisión',
+    aprobado: 'Aprobado', programado: 'Programado', publicado: 'Publicado',
+  };
+  const STORE = 'grilla-redes:v1';
+  const PREFS = 'grilla-redes:prefs';
+
+  // ---------------- estado
+  const $ = (s) => document.querySelector(s);
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+
+  const now = new Date();
+  let posts = safeGet(STORE, null);
+  if (!Array.isArray(posts)) posts = seed();
+  const prefs = Object.assign({ view: window.innerWidth < 760 ? 'agenda' : 'month', nets: Object.keys(NETWORKS), theme: '' }, safeGet(PREFS, {}));
+  let cursor = new Date(now.getFullYear(), now.getMonth(), 1);
+  let editingId = null;
+  let formNets = [];
+
+  function save() {
+    if (!safeSet(STORE, posts)) toast('⚠ No se pudo guardar en este navegador. Exporta un respaldo.');
+  }
+  function savePrefs() { safeSet(PREFS, prefs); }
+
+  function seed() {
+    const b = new Date(now.getFullYear(), now.getMonth(), 1);
+    const d = (day) => ymd(new Date(b.getFullYear(), b.getMonth(), day));
+    return [
+      { id: uid(), networks: ['instagram', 'facebook'], title: 'Ejemplo: lanzamiento de campaña', date: d(3), time: '10:00', format: 'Carrusel', status: 'aprobado',
+        copy: '¡Llegó lo que estabas esperando! 🎉 Conoce nuestra nueva colección.', hashtags: '#lanzamiento #nuevo', link: 'https://ejemplo.com', campaign: 'Lanzamiento', owner: 'Equipo', media: '', notes: 'Publicación de ejemplo: edítala o elimínala.' },
+      { id: uid(), networks: ['linkedin'], title: 'Ejemplo: artículo de marca empleadora', date: d(9), time: '09:00', format: 'Artículo', status: 'borrador',
+        copy: 'Así trabajamos: 3 aprendizajes de nuestro equipo este año.', hashtags: '', link: '', campaign: 'Marca empleadora', owner: 'Equipo', media: '', notes: '' },
+      { id: uid(), networks: ['tiktok', 'instagram'], title: 'Ejemplo: reel detrás de cámaras', date: d(16), time: '19:30', format: 'Reel', status: 'idea',
+        copy: '', hashtags: '#backstage', link: '', campaign: 'Lanzamiento', owner: '', media: '', notes: '' },
+    ];
+  }
+
+  // ---------------- tema
+  function applyTheme() {
+    if (prefs.theme) document.documentElement.setAttribute('data-theme', prefs.theme);
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  // ---------------- filtros
+  function buildFilters() {
+    $('#netFilters').innerHTML = Object.entries(NETWORKS).map(([k, n]) =>
+      `<span class="chip ${prefs.nets.includes(k) ? '' : 'off'}" data-net="${k}"><span class="dot" style="background:${n.color}"></span>${n.name}</span>`).join('');
+    $('#statusFilter').innerHTML = '<option value="">Todos los estados</option>' +
+      Object.entries(STATUSES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  }
+  function visiblePosts() {
+    const q = $('#search').value.trim().toLowerCase();
+    const st = $('#statusFilter').value;
+    return posts.filter((p) =>
+      p.networks.some((n) => prefs.nets.includes(n)) &&
+      (!st || p.status === st) &&
+      (!q || [p.title, p.copy, p.campaign, p.owner, p.hashtags, p.notes].join(' ').toLowerCase().includes(q))
+    ).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+  function byDate(list) {
+    const m = {};
+    for (const p of list) (m[p.date] ||= []).push(p);
+    return m;
+  }
+
+  // ---------------- render
+  function render() {
+    $('#monthLabel').textContent = cap(cursor.toLocaleDateString('es', { month: 'long', year: 'numeric' }));
+    document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', b.dataset.view === prefs.view));
+    $('#monthView').classList.toggle('hidden', prefs.view !== 'month');
+    $('#agendaView').classList.toggle('hidden', prefs.view !== 'agenda');
+    const list = visiblePosts();
+    const map = byDate(list);
+    prefs.view === 'month' ? renderMonth(map) : renderAgenda(map);
+
+    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
+    const inMonth = list.filter((p) => p.date.startsWith(monthKey));
+    const counts = {};
+    inMonth.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });
+    $('#stats').textContent = `${inMonth.length} publicaciones este mes` +
+      (inMonth.length ? ' · ' + Object.entries(counts).map(([k, v]) => `${v} ${STATUSES[k].toLowerCase()}`).join(' · ') : '');
+  }
+
+  function postColor(p) { return NETWORKS[p.networks[0]]?.color || 'var(--accent)'; }
+  function netDots(p) { return p.networks.map((n) => `<span class="dot" style="background:${NETWORKS[n]?.color}" title="${NETWORKS[n]?.name}"></span>`).join(''); }
+
+  function renderMonth(map) {
+    const first = new Date(cursor);
+    const offset = (first.getDay() + 6) % 7; // semana parte el lunes
+    const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
+    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const cells = Math.ceil((offset + lastDay) / 7) * 7;
+    const todayKey = ymd(now);
+    const MAX = 4;
+    let html = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<div class="dow">${d}</div>`).join('');
+    for (let i = 0; i < cells; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const key = ymd(d);
+      const items = map[key] || [];
+      const cls = ['day', d.getMonth() !== cursor.getMonth() && 'other', key === todayKey && 'today'].filter(Boolean).join(' ');
+      html += `<div class="${cls}" data-date="${key}">
+        <div class="day-head"><span class="num">${d.getDate()}</span><button class="add" data-add="${key}" title="Agregar publicación">+</button></div>
+        ${items.slice(0, MAX).map((p) => `
+          <div class="post" draggable="true" data-id="${p.id}" style="--c:${postColor(p)}" title="${esc(p.title)}">
+            <span class="t">${esc(p.title)}</span>
+            <span class="m"><span class="nets">${netDots(p)}</span>${esc(p.time || '')} · ${esc(p.format)} <span class="st st-${p.status}">${STATUSES[p.status]}</span></span>
+          </div>`).join('')}
+        ${items.length > MAX ? `<button class="more" data-more="${key}">+${items.length - MAX} más</button>` : ''}
+      </div>`;
+    }
+    $('#monthView').innerHTML = `<div class="cal">${html}</div>`;
+  }
+
+  function renderAgenda(map) {
+    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
+    const days = Object.keys(map).filter((k) => k.startsWith(monthKey)).sort();
+    const todayKey = ymd(now);
+    if (!days.length) {
+      $('#agendaView').innerHTML = `<div class="empty">No hay publicaciones este mes con los filtros actuales.<br><br><button class="btn primary" data-add="${monthKey}-01">+ Crear la primera</button></div>`;
+      return;
+    }
+    $('#agendaView').innerHTML = days.map((k) => {
+      const [y, m, d] = k.split('-').map(Number);
+      const label = cap(new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+      return `<section class="ag-day ${k === todayKey ? 'today' : ''}" id="ag-${k}"><h3>${label}${k === todayKey ? ' · hoy' : ''}</h3>
+        ${map[k].map((p) => `
+          <div class="ag-item" data-id="${p.id}" style="--c:${postColor(p)}">
+            <div class="time">${esc(p.time || '—')}</div>
+            <div>
+              <div class="title">${esc(p.title)}</div>
+              ${p.copy ? `<div class="copy">${esc(p.copy)}</div>` : ''}
+              <div class="tags">
+                ${p.networks.map((n) => `<span class="tag"><span class="dot" style="background:${NETWORKS[n]?.color}"></span>${NETWORKS[n]?.name}</span>`).join('')}
+                <span class="tag">${esc(p.format)}</span>
+                ${p.campaign ? `<span class="tag">🎯 ${esc(p.campaign)}</span>` : ''}
+                ${p.owner ? `<span class="tag">👤 ${esc(p.owner)}</span>` : ''}
+                ${p.link ? `<span class="tag">🔗 link</span>` : ''}
+              </div>
+            </div>
+            <span class="st st-${p.status}">${STATUSES[p.status]}</span>
+          </div>`).join('')}
+      </section>`;
+    }).join('');
+  }
+
+  // ---------------- formulario
+  function buildFormOptions() {
+    $('#f-format').innerHTML = FORMATS.map((f) => `<option>${f}</option>`).join('');
+    $('#f-status').innerHTML = Object.entries(STATUSES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  }
+  function renderNetPick() {
+    $('#netPick').innerHTML = Object.entries(NETWORKS).map(([k, n]) =>
+      `<span class="chip ${formNets.includes(k) ? 'on' : ''}" data-pick="${k}"><span class="dot" style="background:${n.color}"></span>${n.name}</span>`).join('');
+    updateCounter();
+  }
+  function updateCounter() {
+    const len = [...($('#f-copy').value + ($('#f-hashtags').value ? '\n\n' + $('#f-hashtags').value : ''))].length;
+    const parts = [`${len} caracteres`];
+    formNets.forEach((n) => {
+      const lim = NETWORKS[n].limit;
+      parts.push(`<span class="${len > lim ? 'over' : ''}">${NETWORKS[n].name}: ${len}/${lim}</span>`);
+    });
+    $('#copyCounter').innerHTML = parts.join(' · ');
+  }
+  function updatePreview() {
+    const url = $('#f-media').value.trim();
+    const img = $('#mediaPreview');
+    if (/\.(png|jpe?g|gif|webp|avif)(\?.*)?$/i.test(url)) { img.src = url; img.classList.remove('hidden'); }
+    else img.classList.add('hidden');
+  }
+  function fillDatalists() {
+    const uniq = (f) => [...new Set(posts.map((p) => p[f]).filter(Boolean))].sort();
+    $('#campaignList').innerHTML = uniq('campaign').map((v) => `<option value="${esc(v)}">`).join('');
+    $('#ownerList').innerHTML = uniq('owner').map((v) => `<option value="${esc(v)}">`).join('');
+  }
+
+  function openPost(id, date) {
+    const p = id ? posts.find((x) => x.id === id) : null;
+    editingId = p ? p.id : null;
+    $('#modalTitle').textContent = p ? 'Editar publicación' : 'Nueva publicación';
+    formNets = p ? [...p.networks] : [];
+    $('#f-title').value = p?.title || '';
+    $('#f-date').value = p?.date || date || ymd(now);
+    $('#f-time').value = p?.time ?? '10:00';
+    $('#f-format').value = p?.format || 'Post';
+    $('#f-status').value = p?.status || 'idea';
+    $('#f-copy').value = p?.copy || '';
+    $('#f-hashtags').value = p?.hashtags || '';
+    $('#f-link').value = p?.link || '';
+    $('#f-campaign').value = p?.campaign || '';
+    $('#f-owner').value = p?.owner || '';
+    $('#f-media').value = p?.media || '';
+    $('#f-notes').value = p?.notes || '';
+    ['#deleteBtn', '#dupBtn', '#copyBtn'].forEach((s) => $(s).classList.toggle('hidden', !p));
+    fillDatalists();
+    renderNetPick();
+    updatePreview();
+    $('#postModal').classList.remove('hidden');
+    setTimeout(() => $('#f-title').focus(), 30);
+  }
+  function closeModals() { document.querySelectorAll('.backdrop').forEach((m) => m.classList.add('hidden')); }
+
+  $('#postForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!formNets.length) { toast('Selecciona al menos una red social'); return; }
+    const data = {
+      networks: formNets, title: $('#f-title').value.trim(), date: $('#f-date').value, time: $('#f-time').value,
+      format: $('#f-format').value, status: $('#f-status').value, copy: $('#f-copy').value, hashtags: $('#f-hashtags').value.trim(),
+      link: $('#f-link').value.trim(), campaign: $('#f-campaign').value.trim(), owner: $('#f-owner').value.trim(),
+      media: $('#f-media').value.trim(), notes: $('#f-notes').value, updatedAt: new Date().toISOString(),
+    };
+    if (editingId) Object.assign(posts.find((p) => p.id === editingId), data);
+    else posts.push({ id: uid(), createdAt: data.updatedAt, ...data });
+    save();
+    const [y, m] = data.date.split('-').map(Number);
+    cursor = new Date(y, m - 1, 1);
+    closeModals(); render();
+    toast(editingId ? 'Publicación actualizada' : 'Publicación agendada');
+  });
+  $('#deleteBtn').onclick = () => {
+    if (!confirm('¿Eliminar esta publicación?')) return;
+    posts = posts.filter((p) => p.id !== editingId); save(); closeModals(); render(); toast('Publicación eliminada');
+  };
+  $('#dupBtn').onclick = () => {
+    const src = posts.find((p) => p.id === editingId);
+    const copy = { ...src, id: uid(), title: src.title + ' (copia)', status: 'borrador', createdAt: new Date().toISOString() };
+    posts.push(copy); save(); render(); openPost(copy.id); toast('Duplicada: ajusta fecha y guarda');
+  };
+  $('#copyBtn').onclick = async () => {
+    const text = [$('#f-copy').value, $('#f-hashtags').value, $('#f-link').value].filter(Boolean).join('\n\n');
+    try { await navigator.clipboard.writeText(text); toast('Copy copiado al portapapeles'); } catch { toast('No se pudo copiar'); }
+  };
+  $('#netPick').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-pick]'); if (!c) return;
+    const k = c.dataset.pick;
+    formNets = formNets.includes(k) ? formNets.filter((x) => x !== k) : [...formNets, k];
+    renderNetPick();
+  });
+  $('#f-copy').addEventListener('input', updateCounter);
+  $('#f-hashtags').addEventListener('input', updateCounter);
+  $('#f-media').addEventListener('input', updatePreview);
+
+  // ---------------- eventos generales
+  $('#prev').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); render(); };
+  $('#next').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); render(); };
+  $('#today').onclick = () => { cursor = new Date(now.getFullYear(), now.getMonth(), 1); render(); };
+  $('#newPost').onclick = () => {
+    const sameMonth = cursor.getFullYear() === now.getFullYear() && cursor.getMonth() === now.getMonth();
+    openPost(null, sameMonth ? ymd(now) : ymd(cursor));
+  };
+  $('#viewSeg').onclick = (e) => { const b = e.target.closest('[data-view]'); if (!b) return; prefs.view = b.dataset.view; savePrefs(); render(); };
+  $('#netFilters').onclick = (e) => {
+    const c = e.target.closest('[data-net]'); if (!c) return;
+    const k = c.dataset.net;
+    prefs.nets = prefs.nets.includes(k) ? prefs.nets.filter((x) => x !== k) : [...prefs.nets, k];
+    savePrefs(); buildFilters(); render();
+  };
+  $('#statusFilter').onchange = render;
+  $('#search').oninput = render;
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]') || e.target.classList.contains('backdrop')) { closeModals(); return; }
+    const add = e.target.closest('[data-add]'); if (add) { openPost(null, add.dataset.add); return; }
+    const more = e.target.closest('[data-more]');
+    if (more) { prefs.view = 'agenda'; savePrefs(); render(); document.getElementById('ag-' + more.dataset.more)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    const item = e.target.closest('.post, .ag-item'); if (item) { openPost(item.dataset.id); return; }
+    const day = e.target.closest('.day');
+    if (day && window.innerWidth < 760) {
+      // en móvil: tocar un día lleva a la lista o crea publicación
+      const k = day.dataset.date;
+      if (posts.some((p) => p.date === k)) { prefs.view = 'agenda'; render(); document.getElementById('ag-' + k)?.scrollIntoView(); }
+      else openPost(null, k);
+    }
+  });
+  document.addEventListener('dblclick', (e) => {
+    const day = e.target.closest('.day');
+    if (day && !e.target.closest('.post')) openPost(null, day.dataset.date);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModals();
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'ArrowLeft') $('#prev').click();
+    if (e.key === 'ArrowRight') $('#next').click();
+    if (e.key === 'n') { e.preventDefault(); $('#newPost').click(); }
+  });
+
+  // ---------------- arrastrar y soltar (reprogramar)
+  let dragId = null;
+  $('#monthView').addEventListener('dragstart', (e) => {
+    const p = e.target.closest('.post'); if (!p) return;
+    dragId = p.dataset.id; p.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragId);
+  });
+  $('#monthView').addEventListener('dragend', (e) => { e.target.closest('.post')?.classList.remove('dragging'); });
+  $('#monthView').addEventListener('dragover', (e) => {
+    const d = e.target.closest('.day'); if (!d || !dragId) return;
+    e.preventDefault();
+    document.querySelectorAll('.day.drop').forEach((x) => x !== d && x.classList.remove('drop'));
+    d.classList.add('drop');
+  });
+  $('#monthView').addEventListener('dragleave', (e) => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('drop'); });
+  $('#monthView').addEventListener('drop', (e) => {
+    const d = e.target.closest('.day'); if (!d || !dragId) return;
+    e.preventDefault();
+    const p = posts.find((x) => x.id === dragId);
+    if (p && p.date !== d.dataset.date) { p.date = d.dataset.date; p.updatedAt = new Date().toISOString(); save(); toast(`Reprogramada para el ${d.dataset.date.split('-').reverse().join('/')}`); }
+    dragId = null; render();
+  });
+
+  // ---------------- importar / exportar
+  function download(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('#menuBtn').onclick = () => $('#menuModal').classList.remove('hidden');
+  $('#exportJson').onclick = () => download(`grilla-redes-${ymd(now)}.json`, JSON.stringify({ app: 'grilla-redes', version: 1, posts }, null, 2), 'application/json');
+  $('#importJson').onclick = () => $('#fileInput').click();
+  $('#fileInput').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = Array.isArray(data) ? data : data.posts;
+      if (!Array.isArray(list)) throw new Error();
+      const clean = list.filter((p) => p && p.date && p.title).map((p) => ({
+        ...p, id: p.id || uid(), networks: (Array.isArray(p.networks) ? p.networks : []).filter((n) => NETWORKS[n]),
+        status: STATUSES[p.status] ? p.status : 'idea', format: p.format || 'Post',
+      })).filter((p) => p.networks.length);
+      const replace = confirm(`Se encontraron ${clean.length} publicaciones.\n\nAceptar = reemplazar la grilla actual\nCancelar = agregarlas a la grilla actual`);
+      if (replace) posts = clean;
+      else { const ids = new Set(posts.map((p) => p.id)); posts.push(...clean.map((p) => ids.has(p.id) ? { ...p, id: uid() } : p)); }
+      save(); closeModals(); render(); toast('Importación completada');
+    } catch { toast('El archivo no es un respaldo válido'); }
+    e.target.value = '';
+  };
+  $('#exportCsv').onclick = () => {
+    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
+    const rows = posts.filter((p) => p.date.startsWith(monthKey)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const cols = [['Fecha', 'date'], ['Hora', 'time'], ['Redes', (p) => p.networks.map((n) => NETWORKS[n].name).join(', ')], ['Formato', 'format'],
+      ['Estado', (p) => STATUSES[p.status]], ['Título', 'title'], ['Copy', 'copy'], ['Hashtags', 'hashtags'], ['Link', 'link'],
+      ['Campaña', 'campaign'], ['Responsable', 'owner'], ['Material', 'media'], ['Notas', 'notes']];
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = [cols.map((c) => cell(c[0])).join(';'), ...rows.map((p) => cols.map(([, f]) => cell(typeof f === 'function' ? f(p) : p[f])).join(';'))].join('\r\n');
+    download(`grilla-${monthKey}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
+  };
+  $('#printBtn').onclick = () => { closeModals(); prefs.view = 'month'; render(); setTimeout(() => window.print(), 100); };
+  $('#themeBtn').onclick = () => {
+    const dark = prefs.theme ? prefs.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    prefs.theme = dark ? 'light' : 'dark'; savePrefs(); applyTheme();
+  };
+  $('#clearAll').onclick = () => {
+    if (!confirm('¿Borrar TODAS las publicaciones? Esta acción no se puede deshacer (exporta un respaldo antes).')) return;
+    posts = []; save(); closeModals(); render();
+  };
+
+  let toastTimer;
+  function toast(msg) {
+    document.querySelector('.toast')?.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2400);
+  }
+
+  // ---------------- inicio
+  applyTheme(); buildFilters(); buildFormOptions(); render();
+  if (!safeGet(STORE, null)) save();
+})();
+</script>
+</body>
+</html>

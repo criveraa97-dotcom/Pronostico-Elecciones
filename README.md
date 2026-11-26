@@ -69,3 +69,17 @@ Las sesiones se guardan en `data/db.json`. Si el servidor se reinicia, las sesio
 - Varios equipos compitiendo en la misma sesión.
 - Roles con permisos por canal (solo el vocero publica en prensa, etc.).
 - Simulación de entrevista en vivo con preguntas encadenadas.
+
+---
+
+# 📅 Grilla de Redes — calendario de publicaciones
+
+Página independiente en `public/grilla/index.html` para planificar la grilla de contenidos mes a mes.
+
+- **Uso:** abre el archivo directamente en el navegador, o con `npm start` entra a `http://localhost:3000/grilla/`.
+- **Calendario mensual** (semana de lunes a domingo) y **vista de lista** por día. En celular, el calendario muestra barras de color y al tocar un día se abre la lista o se crea una publicación.
+- **Cada publicación tiene:** redes (Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, WhatsApp), título, fecha y hora, formato, estado (idea → borrador → en revisión → aprobado → programado → publicado), copy con contador de caracteres según el límite de cada red, hashtags, link, campaña o pilar, responsable, URL del material gráfico con vista previa y notas internas.
+- **Reprogramar:** arrastra una publicación a otro día. También puedes duplicar una publicación o copiar su texto.
+- **Filtros** por red y por estado, búsqueda de texto y resumen del mes.
+- **Datos:** se guardan en el navegador (`localStorage`). Desde el menú `⋯` puedes exportar e importar un respaldo JSON, exportar el mes a CSV (se abre en Excel) e imprimir o guardar el mes en PDF.
+- Atajos: `←` y `→` cambian de mes, `n` crea una publicación nueva, `Esc` cierra la ventana.
