@@ -59,6 +59,7 @@ button { cursor: pointer; }
 
 /* ===== Cabecera ===== */
 .topbar {
+  top: env(safe-area-inset-top, 0px) !important;
   display: flex; align-items: center; gap: var(--space-3); padding: 14px var(--space-4);
   border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10;
 }
@@ -443,6 +444,19 @@ aside { display: flex; flex-direction: column; gap: var(--space-3); position: st
   </form>
 </div>
 
+<!-- Diálogo de confirmación -->
+<div class="backdrop hidden" id="askModal">
+  <div class="modal" style="max-width:420px" role="alertdialog" aria-labelledby="askText">
+    <div class="modal-main" style="gap:20px">
+      <p id="askText" style="margin:0;font:500 16px/1.45 var(--font-display)"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" class="btn" id="askNo">Cancelar</button>
+        <button type="button" class="btn ink" id="askYes">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal menú -->
 <div class="backdrop hidden" id="menuModal">
   <div class="modal" style="max-width:440px">
@@ -738,8 +752,8 @@ aside { display: flex; flex-direction: column; gap: var(--space-3); position: st
     closeModals(); render();
     toast(wasEditing ? 'Publicación actualizada' : 'Publicación agendada');
   });
-  $('#deleteBtn').onclick = () => {
-    if (!confirm('¿Eliminar esta publicación?')) return;
+  $('#deleteBtn').onclick = async () => {
+    if (!(await ask('¿Eliminar esta publicación?', 'Eliminar'))) return;
     posts = posts.filter((p) => p.id !== editingId); save(); closeModals(); render(); toast('Publicación eliminada');
   };
   $('#dupBtn').onclick = () => {
@@ -843,7 +857,13 @@ aside { display: flex; flex-direction: column; gap: var(--space-3); position: st
   });
 
   // ---------------- importar / exportar
-  function download(name, content, type) {
+  const ARTIFACT = !!window.GRILLA_ARTIFACT;
+  async function download(name, content, type) {
+    if (ARTIFACT) {
+      try { await navigator.clipboard.writeText(content.replace(/^\ufeff/, '')); toast('Copiado al portapapeles: pégalo en un archivo o en Excel'); }
+      catch { toast('No se pudo copiar al portapapeles'); }
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([content], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -862,7 +882,7 @@ aside { display: flex; flex-direction: column; gap: var(--space-3); position: st
         ...p, id: p.id || uid(), networks: (Array.isArray(p.networks) ? p.networks : []).filter((n) => NETWORKS[n]),
         tematica: p.tematica in TEMAS ? p.tematica : '', status: STATUSES[p.status] ? p.status : 'idea', format: p.format || 'Post',
       })).filter((p) => p.networks.length);
-      const replace = confirm(`Se encontraron ${clean.length} publicaciones.\n\nAceptar = reemplazar la grilla actual\nCancelar = agregarlas a la grilla actual`);
+      const replace = await ask(`Se encontraron ${clean.length} publicaciones. ¿Reemplazan la grilla actual o se agregan a ella?`, 'Reemplazar', 'Agregar');
       if (replace) posts = clean;
       else { const ids = new Set(posts.map((p) => p.id)); posts.push(...clean.map((p) => ids.has(p.id) ? { ...p, id: uid() } : p)); }
       save(); closeModals(); render(); toast('Importación completada');
@@ -876,18 +896,35 @@ aside { display: flex; flex-direction: column; gap: var(--space-3); position: st
       ['Formato', 'format'], ['Estado', (p) => STATUSES[p.status]], ['Título', 'title'], ['Copy', 'copy'], ['Hashtags', 'hashtags'], ['Link', 'link'],
       ['Capítulo / persona', 'campaign'], ['Responsable', 'owner'], ['Material', 'media'], ['Notas', 'notes']];
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = [cols.map((c) => cell(c[0])).join(';'), ...rows.map((p) => cols.map(([, f]) => cell(typeof f === 'function' ? f(p) : p[f])).join(';'))].join('\r\n');
+    const sep = ARTIFACT ? '\t' : ';';
+    const csv = [cols.map((c) => cell(c[0])).join(sep), ...rows.map((p) => cols.map(([, f]) => cell(typeof f === 'function' ? f(p) : p[f])).join(sep))].join('\r\n');
     download(`grilla-${monthKey}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
   };
+  if (ARTIFACT) {
+    $('#printBtn').classList.add('hidden');
+    $('#exportJson').innerHTML = '⧉&nbsp; Copiar respaldo (JSON)';
+    $('#exportCsv').innerHTML = '⧉&nbsp; Copiar mes visible (para Excel)';
+  }
   $('#printBtn').onclick = () => { closeModals(); prefs.view = 'month'; render(); setTimeout(() => window.print(), 100); };
   $('#themeBtn').onclick = () => {
     const dark = prefs.theme ? prefs.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     prefs.theme = dark ? 'light' : 'dark'; savePrefs(); applyTheme();
   };
-  $('#clearAll').onclick = () => {
-    if (!confirm('¿Borrar TODAS las publicaciones? Esta acción no se puede deshacer (exporta un respaldo antes).')) return;
+  $('#clearAll').onclick = async () => {
+    if (!(await ask('¿Borrar todas las publicaciones? No se puede deshacer, así que exporta un respaldo antes.', 'Borrar todo'))) return;
     posts = []; save(); closeModals(); render();
   };
+
+  // Confirmación dentro de la página (no depende de confirm() del navegador)
+  function ask(msg, yes = 'Aceptar', no = 'Cancelar') {
+    return new Promise((resolve) => {
+      $('#askText').textContent = msg; $('#askYes').textContent = yes; $('#askNo').textContent = no;
+      const m = $('#askModal'); m.classList.remove('hidden');
+      const done = (v) => { m.classList.add('hidden'); $('#askYes').onclick = $('#askNo').onclick = null; resolve(v); };
+      $('#askYes').onclick = () => done(true); $('#askNo').onclick = () => done(false);
+      setTimeout(() => $('#askYes').focus(), 30);
+    });
+  }
 
   let toastTimer;
   function toast(msg) {
