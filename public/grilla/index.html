@@ -4,263 +4,432 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grilla de Redes</title>
+<link rel="icon" href="assets/logos/simbolo.svg" type="image/svg+xml">
 <style>
+/* ===== Tipografías de marca (Segundas Oportunidades) ===== */
+@font-face { font-family: "Poppins"; src: url("assets/fonts/Poppins-Light.ttf") format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/Poppins-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("assets/fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("assets/fonts/DMSans-Variable.ttf") format("truetype"); font-weight: 100 1000; font-display: swap; }
+
+/* ===== Tokens de marca ===== */
 :root {
-  --bg: #f5f6fa; --panel: #ffffff; --panel2: #f0f2f7; --line: #dde1ea;
-  --text: #1c2233; --muted: #6b7489; --accent: #5b4cf0; --accent-soft: #ecebff;
-  --danger: #e0324b; --radius: 10px; --shadow: 0 10px 30px rgba(20, 25, 45, .15);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --surface: #faf3e7; --surface-alt: #eadfc8; --surface-sunk: #f3e9d7; --card: #fffaf1;
+  --ink: #1e2a3a; --ink-muted: #4b5563; --line: #d8caae; --line-soft: #e7dcc6;
+  --accent: #e8742a; --accent-text: #a8420c; --on-accent: #1e2a3a;
+  --tema-emprendimiento: #e8742a; --tema-deporte: #1f7a8c; --tema-social: #7a3f6b; --tema-inclusion: #c8912b; --tema-none: #9aa1ab;
+  --shadow: 0 1px 2px rgba(30, 42, 58, .06), 0 8px 24px rgba(30, 42, 58, .08);
+  --shadow-lg: 0 24px 60px rgba(30, 42, 58, .22);
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px;
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 24px;
+  --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-text: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --logo: url("assets/logos/logo-horizontal.svg");
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e121b; --panel: #161b27; --panel2: #1d2333; --line: #2a3246;
-    --text: #e7ebf4; --muted: #8c96ad; --accent: #8b7fff; --accent-soft: #252347;
-    --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+    --surface: #1e2a3a; --surface-alt: #2a384b; --surface-sunk: #192330; --card: #243245;
+    --ink: #faf3e7; --ink-muted: #c9c2b4; --line: #3b4a5f; --line-soft: #314054;
+    --accent-text: #f29a5e;
+    --tema-deporte: #6fc0cf; --tema-social: #d3a0c6; --tema-inclusion: #e6b95a; --tema-none: #8792a3;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .25); --shadow-lg: 0 24px 60px rgba(0, 0, 0, .5);
+    --logo: url("assets/logos/logo-horizontal-blanco.svg");
+    color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e121b; --panel: #161b27; --panel2: #1d2333; --line: #2a3246;
-  --text: #e7ebf4; --muted: #8c96ad; --accent: #8b7fff; --accent-soft: #252347;
-  --shadow: 0 10px 30px rgba(0, 0, 0, .45); color-scheme: dark;
+  --surface: #1e2a3a; --surface-alt: #2a384b; --surface-sunk: #192330; --card: #243245;
+  --ink: #faf3e7; --ink-muted: #c9c2b4; --line: #3b4a5f; --line-soft: #314054;
+  --accent-text: #f29a5e;
+  --tema-deporte: #6fc0cf; --tema-social: #d3a0c6; --tema-inclusion: #e6b95a; --tema-none: #8792a3;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .25); --shadow-lg: 0 24px 60px rgba(0, 0, 0, .5);
+  --logo: url("assets/logos/logo-horizontal-blanco.svg");
+  color-scheme: dark;
 }
+
+/* ===== Base ===== */
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+html, body { margin: 0; background: var(--surface); color: var(--ink); font: 400 14px/1.45 var(--font-text); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
 .hidden { display: none !important; }
-
-/* ---------- barra superior */
-header {
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-  padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
-  position: sticky; top: 0; z-index: 5;
-}
-header h1 { font-size: 17px; margin: 0 12px 0 0; white-space: nowrap; }
-header h1 span { color: var(--accent); }
-.month-nav { display: flex; align-items: center; gap: 6px; }
-.month-label { font-weight: 650; font-size: 16px; min-width: 150px; text-align: center; }
 .spacer { flex: 1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== Cabecera ===== */
+.topbar {
+  display: flex; align-items: center; gap: var(--space-3); padding: 14px var(--space-4);
+  border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.brand .logo { width: 168px; height: 44px; background: var(--logo) left center / contain no-repeat; flex: none; }
+.brand .sep { width: 1px; height: 28px; background: var(--line); }
+.brand .app { font: 300 18px/1 var(--font-display); white-space: nowrap; }
+.brand .app b { font-weight: 700; }
+
 .btn {
-  border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
-  padding: 7px 12px; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line); background: transparent; border-radius: 999px;
+  padding: 8px 16px; font: 500 13px/1.2 var(--font-display); white-space: nowrap; transition: background .15s, border-color .15s;
 }
-.btn:hover { background: var(--panel2); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.btn.primary:hover { filter: brightness(1.08); }
-.btn.danger { color: var(--danger); }
-.btn.icon { padding: 7px 10px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: var(--panel); padding: 7px 12px; cursor: pointer; }
-.seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.btn:hover { background: var(--surface-alt); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ink { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.btn.danger { color: #c0392b; border-color: transparent; }
+:root[data-theme="dark"] .btn.danger { color: #ff8a7a; }
+.btn.icon { width: 36px; height: 36px; padding: 0; font-size: 18px; }
+.btn.block { width: 100%; justify-content: flex-start; border-radius: var(--radius-md); padding: 11px 14px; }
 
-/* ---------- filtros */
-.filters {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
-}
+/* ===== Barra de mes ===== */
+.wrap { max-width: 1560px; margin: 0 auto; padding: var(--space-4); }
+.monthbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.month-title { font: 700 32px/38px var(--font-display); margin: 0; letter-spacing: -.01em; min-width: 260px; }
+.month-title .yr { font-weight: 300; }
+.month-nav { display: flex; gap: 6px; }
+.seg { display: inline-flex; background: var(--surface-alt); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 16px; font: 500 13px/1.2 var(--font-display); color: var(--ink-muted); }
+.seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ===== Filtros ===== */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+.filters .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filters .lbl { font: 500 12px/16px var(--font-text); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); margin-right: 2px; }
+.filters .divider { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
-  border-radius: 999px; padding: 4px 10px; cursor: pointer; user-select: none; background: var(--panel); font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 11px 4px 5px; background: transparent; font-size: 13px; user-select: none; transition: all .15s;
 }
-.chip.off { opacity: .4; }
-.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
-.filters input[type=search], .filters select {
-  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); min-width: 0;
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.chip.on .net { background: var(--surface); color: var(--ink); }
+.chip.tema { padding-left: 10px; }
+.chip.tema.off { opacity: .45; }
+.search { position: relative; flex: 1 1 200px; max-width: 300px; }
+.search input, .filters select {
+  width: 100%; border: 1px solid var(--line); border-radius: 999px; background: var(--card); padding: 7px 14px; outline: none;
 }
-.stats { font-size: 12px; color: var(--muted); }
+.search input { padding-left: 34px; }
+.search::before { content: ""; position: absolute; left: 13px; top: 50%; width: 11px; height: 11px; margin-top: -7px; border: 2px solid var(--ink-muted); border-radius: 50%; }
+.search::after { content: ""; position: absolute; left: 24px; top: 50%; width: 2px; height: 6px; margin-top: 3px; background: var(--ink-muted); transform: rotate(-45deg); border-radius: 2px; }
+.filters select { width: auto; padding-right: 30px; }
 
-main { padding: 16px; max-width: 1500px; margin: 0 auto; }
+/* Marca de red social: monograma en tinta, sin colores ajenos a la paleta */
+.net {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ink); color: var(--surface); font: 700 9px/1 var(--font-display); letter-spacing: -.02em; flex: none;
+}
+.net.sm { width: 16px; height: 16px; font-size: 7.5px; }
+.tdot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; background: var(--c, var(--tema-none)); }
 
-/* ---------- calendario */
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line);
-  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.cal .dow { background: var(--panel2); padding: 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.day { background: var(--panel); min-height: 130px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.day.other { background: var(--panel2); }
-.day.other .num { opacity: .45; }
-.day.today .num { background: var(--accent); color: #fff; }
-.day.drop { outline: 2px dashed var(--accent); outline-offset: -3px; }
-.day-head { display: flex; align-items: center; justify-content: space-between; }
-.num { font-size: 12px; font-weight: 600; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
-.add { opacity: 0; border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: var(--accent); padding: 0 4px; }
-.day:hover .add, .add:focus { opacity: 1; }
+/* ===== Layout principal ===== */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4); align-items: start; }
+
+/* ===== Calendario ===== */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow); }
+.dow { padding: 10px 12px; font: 500 12px/16px var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--line); background: var(--surface); }
+.day { min-height: 138px; padding: 8px; display: flex; flex-direction: column; gap: 5px; min-width: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); position: relative; transition: background .12s; }
+.day:nth-child(7n) { border-right: 0; }
+.day.wknd { background: color-mix(in srgb, var(--surface) 55%, var(--card)); }
+.day.other { background: var(--surface-sunk); }
+.day.other .num { opacity: .4; }
+.day.drop { background: color-mix(in srgb, var(--accent) 12%, var(--card)); box-shadow: inset 0 0 0 2px var(--accent); }
+.day-head { display: flex; align-items: center; justify-content: space-between; height: 26px; }
+.num { font: 500 13px/1 var(--font-display); width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; position: relative; }
+.day.today .num { background: var(--ink); color: var(--surface); font-weight: 700; }
+.day.today .num::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); right: -3px; top: 1px; box-shadow: 0 0 0 2px var(--card); }
+.add { opacity: 0; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 15px; line-height: 1; color: var(--ink); display: grid; place-items: center; transition: opacity .12s; }
+.day:hover .add, .add:focus-visible { opacity: 1; }
+.add:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
 .post {
-  border-radius: 6px; padding: 4px 6px 4px 8px; font-size: 12px; cursor: pointer; background: var(--panel2);
-  border-left: 4px solid var(--c, var(--accent)); display: flex; flex-direction: column; gap: 1px; min-width: 0;
+  --c: var(--tema-none);
+  position: relative; border-radius: 8px; padding: 6px 8px 6px 11px; background: var(--surface);
+  border: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 3px; min-width: 0; cursor: grab;
+  transition: transform .12s, box-shadow .12s;
 }
-.post:hover { filter: brightness(.96); }
-.post .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.post .m { color: var(--muted); font-size: 11px; display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; }
-.post .nets { display: inline-flex; gap: 2px; }
-.post .nets .dot { width: 7px; height: 7px; }
-.post.dragging { opacity: .4; }
-.more { font-size: 11px; color: var(--accent); cursor: pointer; border: 0; background: none; text-align: left; padding: 2px; }
+.post::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); }
+.post:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.post .t { font: 500 12.5px/1.3 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post .m { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-muted); min-width: 0; }
+.post .m .nets { display: inline-flex; }
+.post .m .nets .net + .net { margin-left: -4px; box-shadow: 0 0 0 1.5px var(--surface); }
+.post .m .time { font-variant-numeric: tabular-nums; }
+.post .m .sm-st { margin-left: auto; }
+.post.dragging { opacity: .35; }
+.more { font: 500 11px/1 var(--font-display); color: var(--accent-text); background: none; border: 0; padding: 3px 2px; text-align: left; }
 
-/* ---------- estados */
-.st { font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
-.st-idea { background: #e8e9ee; color: #59607a; }
-.st-borrador { background: #fff1d6; color: #8a5a00; }
-.st-revision { background: #ffe1e6; color: #a3243b; }
-.st-aprobado { background: #dcf2ff; color: #0b5c8a; }
-.st-programado { background: #e6e2ff; color: #4b3cc9; }
-.st-publicado { background: #d9f5e5; color: #11713f; }
+/* ===== Estados ===== */
+.st { display: inline-flex; align-items: center; gap: 4px; font: 500 10.5px/1 var(--font-text); padding: 3px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.st-idea { border: 1px dashed var(--line); color: var(--ink-muted); }
+.st-borrador { background: var(--surface-alt); color: var(--ink-muted); }
+.st-revision { border-color: var(--accent-text); color: var(--accent-text); }
+.st-aprobado { border-color: var(--ink); color: var(--ink); }
+.st-programado { background: var(--ink); color: var(--surface); }
+.st-publicado { background: var(--ink); color: var(--surface); }
+.st-publicado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-/* ---------- agenda */
-.agenda { display: flex; flex-direction: column; gap: 14px; }
-.ag-day h3 { font-size: 13px; margin: 0 0 6px; color: var(--muted); }
-.ag-day.today h3 { color: var(--accent); }
+/* Marca compacta de estado (calendario, leyenda y resumen) */
+.mk { width: 12px; height: 12px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; box-sizing: border-box; }
+.mk-idea { border: 1.5px dashed var(--ink-muted); }
+.mk-borrador { background: var(--surface-alt); border: 1.5px solid var(--line); }
+.mk-revision { border: 2px solid var(--accent-text); }
+.mk-aprobado { border: 2px solid var(--ink); }
+.mk-programado { background: var(--ink); }
+.mk-publicado { background: var(--ink); }
+.mk-publicado::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--ink-muted); }
+.st-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ===== Panel lateral ===== */
+aside { display: flex; flex-direction: column; gap: var(--space-3); position: sticky; top: 92px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3); box-shadow: var(--shadow); }
+.card h3 { font: 700 15px/1.3 var(--font-display); margin: 0 0 var(--space-3); display: flex; align-items: baseline; gap: 8px; }
+.card h3 small { font: 300 13px/1 var(--font-display); color: var(--ink-muted); }
+.big { font: 700 44px/1 var(--font-display); letter-spacing: -.02em; }
+.big-sub { font: 300 14px/1.3 var(--font-display); color: var(--ink-muted); margin-top: 4px; }
+.bars { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-alt); margin: var(--space-3) 0 var(--space-2); }
+.bars span { background: var(--c); }
+.legend { display: grid; gap: 6px; font-size: 13px; }
+.legend div { display: flex; align-items: center; gap: 8px; }
+.legend b { margin-left: auto; font: 500 13px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.statusgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
+.statusgrid div { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-muted); }
+.statusgrid b { margin-left: auto; color: var(--ink); font: 500 13px/1 var(--font-display); }
+.upnext { display: flex; flex-direction: column; gap: 2px; }
+.up { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; align-items: center; }
+.up:hover { background: var(--surface); }
+.up .d { text-align: center; border-radius: 8px; padding: 4px 0; background: var(--surface); border-top: 3px solid var(--c, var(--tema-none)); }
+.up .d b { display: block; font: 700 17px/1 var(--font-display); }
+.up .d span { font: 500 10px/1 var(--font-text); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); }
+.up .tt { font: 500 13px/1.3 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up .mm { font-size: 12px; color: var(--ink-muted); display: flex; gap: 4px; align-items: center; }
+.muted { color: var(--ink-muted); }
+
+/* ===== Lista ===== */
+.agenda { display: flex; flex-direction: column; gap: var(--space-4); }
+.ag-day h3 { font: 300 18px/1.3 var(--font-display); margin: 0 0 var(--space-2); display: flex; align-items: center; gap: 10px; }
+.ag-day h3 b { font-weight: 700; }
+.ag-day h3 .todaytag { font: 500 11px/1 var(--font-text); background: var(--ink); color: var(--surface); padding: 4px 8px; border-radius: 999px; display: inline-flex; gap: 5px; align-items: center; }
+.ag-day h3 .todaytag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .ag-item {
-  display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: start; background: var(--panel);
-  border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 8px; padding: 10px 12px; cursor: pointer; margin-bottom: 6px;
+  --c: var(--tema-none);
+  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 16px 14px 20px; cursor: pointer; margin-bottom: var(--space-2);
+  box-shadow: var(--shadow); transition: transform .12s;
 }
-.ag-item .time { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ag-item > div { min-width: 0; overflow-wrap: anywhere; }
-.ag-item .title { font-weight: 600; }
-.ag-item .copy { color: var(--muted); font-size: 13px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ag-item .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--panel2); display: inline-flex; gap: 4px; align-items: center; }
-.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+.ag-item:hover { transform: translateY(-1px); }
+.ag-item::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.ag-item .time { font: 700 16px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.ag-item .time small { display: block; font: 300 12px/1.3 var(--font-display); color: var(--ink-muted); margin-top: 2px; }
+.ag-item .title { font: 700 15px/1.35 var(--font-display); overflow-wrap: anywhere; }
+.ag-item .copy { color: var(--ink-muted); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ag-item .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 12px; padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-soft); display: inline-flex; gap: 6px; align-items: center; }
+.tag.plain { padding-left: 9px; }
+.empty { text-align: center; padding: 64px 16px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius-lg); }
+.empty .sym { width: 64px; height: 64px; margin: 0 auto var(--space-3); background: url("assets/logos/simbolo.svg") center / contain no-repeat; }
+:root[data-theme="dark"] .empty .sym { filter: invert(1) hue-rotate(180deg) brightness(1.6); }
+.empty h4 { font: 700 20px/1.3 var(--font-display); margin: 0 0 4px; }
+.empty p { color: var(--ink-muted); margin: 0 0 var(--space-4); font: 300 15px/1.4 var(--font-display); }
 
-/* ---------- modal */
-.backdrop { position: fixed; inset: 0; background: rgba(10, 14, 25, .5); display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 20; }
-.modal { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); width: 100%; max-width: 760px; }
-.modal-head { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); gap: 10px; }
-.modal-head h2 { margin: 0; font-size: 16px; flex: 1; }
-.modal-body { padding: 16px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
-.modal-foot { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field.full { grid-column: 1 / -1; }
-.field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+/* ===== Modal ===== */
+.backdrop { position: fixed; inset: 0; background: rgba(30, 42, 58, .55); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; overflow-y: auto; z-index: 50; }
+.modal { background: var(--card); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 900px; overflow: hidden; }
+.modal-head { display: flex; align-items: center; gap: var(--space-3); padding: 20px 24px 16px; }
+.modal-head h2 { margin: 0; font: 700 22px/1.2 var(--font-display); flex: 1; }
+.modal-head h2 small { display: block; font: 300 14px/1.3 var(--font-display); color: var(--ink-muted); margin-top: 2px; }
+.modal-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; border-top: 1px solid var(--line-soft); }
+.modal-main { padding: 20px 24px; display: grid; gap: 16px; }
+.modal-side { padding: 20px; background: var(--surface); border-left: 1px solid var(--line-soft); display: grid; gap: 16px; align-content: start; }
+.modal-foot { display: flex; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--line-soft); flex-wrap: wrap; align-items: center; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > .label { font: 500 12px/16px var(--font-text); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
 .field input, .field select, .field textarea {
-  width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; outline: none;
+  width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .15s, box-shadow .15s;
 }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
-.field textarea { resize: vertical; min-height: 120px; line-height: 1.45; }
+.modal-side .field input, .modal-side .field select { background: var(--card); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field .title-input { font: 700 20px/1.3 var(--font-display); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 4px 0 8px; }
+.field .title-input:focus { box-shadow: none; border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+.dt { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.netpick { display: flex; flex-wrap: wrap; gap: 6px; }
-.netpick .chip.on { background: var(--accent-soft); border-color: var(--accent); }
-.counter { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
-.counter .over { color: var(--danger); font-weight: 700; }
-.preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid var(--line); margin-top: 6px; }
-.hint { font-size: 11px; color: var(--muted); }
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 8px; z-index: 30; font-size: 13px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.picks .chip { padding: 5px 12px 5px 5px; }
+.temas { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.temas button { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 10px; font-size: 13px; text-align: left; }
+.temas button.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); font-weight: 600; }
+.counter { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--ink-muted); }
+.counter span { padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); }
+.counter .over { background: transparent; border: 1px solid var(--accent-text); color: var(--accent-text); font-weight: 600; }
+.preview-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.hint { font-size: 12px; color: var(--ink-muted); margin: 0; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 11px 18px 11px 14px; border-radius: 999px; z-index: 60; font: 500 13px/1.2 var(--font-display); display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow-lg); }
+.toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-/* ---------- responsive */
+/* ===== Responsive ===== */
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 1fr; }
+  aside { position: static; display: grid; grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 760px) {
-  header h1 { width: 100%; }
-  .month-label { min-width: 120px; font-size: 15px; }
-  .day { min-height: 64px; padding: 3px; }
-  .post .t, .post .m { display: none; }
-  .post { padding: 0; height: 6px; border-left: 0; background: var(--c); }
-  .cal .dow { padding: 6px 2px; font-size: 10px; text-align: center; }
+  .topbar { padding: 10px 16px; gap: 10px; }
+  .brand .logo { width: 140px; height: 36px; }
+  .brand .sep, .brand .app { display: none; }
+  .topbar .btn.primary .lbl { display: none; }
+  .wrap { padding: 16px; }
+  .month-title { font-size: 24px; line-height: 30px; min-width: 0; flex: 1 1 100%; }
+  .filters .divider { display: none; }
+  .search { max-width: none; flex-basis: 100%; }
+  .day { min-height: 62px; padding: 4px; gap: 3px; }
+  .dow { padding: 8px 2px; text-align: center; font-size: 10px; letter-spacing: .02em; }
+  .num { width: 22px; height: 22px; font-size: 12px; }
   .add { display: none; }
-  .modal-body { grid-template-columns: 1fr; }
-  .ag-item { grid-template-columns: 48px 1fr; }
-  .ag-item .st { grid-column: 2; justify-self: start; }
+  .post { height: 5px; padding: 0; border: 0; background: var(--c); border-radius: 3px; }
+  .post::before, .post .t, .post .m { display: none; }
+  .st-legend { display: none; }
+  .more { font-size: 10px; padding: 0; }
+  aside { grid-template-columns: 1fr; }
+  .modal { border-radius: var(--radius-md); }
+  .modal-grid { grid-template-columns: 1fr; }
+  .modal-side { border-left: 0; border-top: 1px solid var(--line-soft); }
+  .ag-item { grid-template-columns: 52px minmax(0, 1fr); padding-right: 12px; }
+  .ag-item > .st { grid-column: 2; justify-self: start; }
 }
 @media print {
-  header .btn, .filters, .add { display: none !important; }
-  header { position: static; }
-  body { background: #fff; }
-  .day { min-height: 110px; }
+  .topbar .btn, .filters, .add, aside, .month-nav, .seg { display: none !important; }
+  .topbar { position: static; }
+  .layout { display: block; }
+  .cal { box-shadow: none; }
+  .day { min-height: 112px; }
 }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>📅 Grilla <span>de Redes</span></h1>
-  <div class="month-nav">
-    <button class="btn icon" id="prev" title="Mes anterior">‹</button>
-    <div class="month-label" id="monthLabel"></div>
-    <button class="btn icon" id="next" title="Mes siguiente">›</button>
-    <button class="btn" id="today">Hoy</button>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" role="img" aria-label="Segundas Oportunidades"></div>
+    <span class="sep"></span>
+    <span class="app"><b>grilla</b> de redes</span>
   </div>
-  <div class="seg" id="viewSeg">
-    <button data-view="month" class="on">Mes</button>
-    <button data-view="agenda">Lista</button>
-  </div>
-  <div class="spacer"></div>
-  <button class="btn primary" id="newPost">+ Nueva publicación</button>
-  <button class="btn" id="menuBtn" title="Importar / exportar">⋯</button>
+  <span class="spacer"></span>
+  <button class="btn primary" id="newPost"><span aria-hidden="true">＋</span><span class="lbl">Nueva publicación</span></button>
+  <button class="btn icon" id="menuBtn" title="Datos y ajustes" aria-label="Datos y ajustes">⋯</button>
 </header>
 
-<div class="filters">
-  <span id="netFilters" style="display:contents"></span>
-  <select id="statusFilter" title="Estado">
-    <option value="">Todos los estados</option>
-  </select>
-  <input type="search" id="search" placeholder="Buscar título, copy, campaña…">
-  <span class="spacer"></span>
-  <span class="stats" id="stats"></span>
-</div>
+<div class="wrap">
+  <div class="monthbar">
+    <h1 class="month-title" id="monthLabel"></h1>
+    <div class="month-nav">
+      <button class="btn icon" id="prev" title="Mes anterior" aria-label="Mes anterior">‹</button>
+      <button class="btn" id="today">Hoy</button>
+      <button class="btn icon" id="next" title="Mes siguiente" aria-label="Mes siguiente">›</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg" id="viewSeg">
+      <button data-view="month" class="on">Mes</button>
+      <button data-view="agenda">Lista</button>
+    </div>
+  </div>
 
-<main>
-  <div id="monthView"></div>
-  <div id="agendaView" class="agenda hidden"></div>
-</main>
+  <div class="filters">
+    <div class="group" id="netFilters"></div>
+    <span class="divider"></span>
+    <div class="group" id="temaFilters"></div>
+    <select id="statusFilter" aria-label="Estado"></select>
+    <label class="search"><input type="search" id="search" placeholder="Buscar título, copy, persona…" aria-label="Buscar"></label>
+  </div>
+
+  <div class="layout">
+    <main>
+      <div id="monthView"></div>
+      <div id="agendaView" class="agenda hidden"></div>
+    </main>
+    <aside>
+      <section class="card" id="summary"></section>
+      <section class="card">
+        <h3>Próximas <small>desde hoy</small></h3>
+        <div class="upnext" id="upnext"></div>
+      </section>
+    </aside>
+  </div>
+</div>
 
 <!-- Modal publicación -->
 <div class="backdrop hidden" id="postModal">
   <form class="modal" id="postForm" autocomplete="off">
     <div class="modal-head">
-      <h2 id="modalTitle">Nueva publicación</h2>
-      <button type="button" class="btn icon" data-close>✕</button>
+      <h2 id="modalTitle">Nueva publicación<small>Completa lo esencial; el resto puede esperar.</small></h2>
+      <button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button>
     </div>
-    <div class="modal-body">
-      <div class="field full">
-        <label>Redes sociales *</label>
-        <div class="netpick" id="netPick"></div>
-      </div>
-      <div class="field full">
-        <label for="f-title">Título *</label>
-        <input id="f-title" required maxlength="140" placeholder="Ej: Lanzamiento campaña verano">
-      </div>
-      <div class="field">
-        <label>Fecha y hora *</label>
+    <div class="modal-grid">
+      <div class="modal-main">
+        <div class="field">
+          <input id="f-title" class="title-input" required maxlength="140" placeholder="Título de la publicación" aria-label="Título">
+        </div>
+        <div class="field">
+          <span class="label">Redes *</span>
+          <div class="picks" id="netPick"></div>
+        </div>
+        <div class="field">
+          <label for="f-copy">Copy</label>
+          <textarea id="f-copy" placeholder="Frases cortas, verbos concretos, nombres propios."></textarea>
+          <div class="counter" id="copyCounter"></div>
+        </div>
         <div class="row2">
-          <input type="date" id="f-date" required>
-          <input type="time" id="f-time" value="10:00">
+          <div class="field">
+            <label for="f-hashtags">Hashtags</label>
+            <input id="f-hashtags" placeholder="#SegundasOportunidades">
+          </div>
+          <div class="field">
+            <label for="f-link">Link</label>
+            <input type="url" id="f-link" placeholder="https://…">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-notes">Notas internas</label>
+          <textarea id="f-notes" style="min-height:70px" placeholder="Indicaciones para diseño, aprobaciones, pauta…"></textarea>
         </div>
       </div>
-      <div class="field">
-        <label>Formato / Estado</label>
-        <div class="row2">
-          <select id="f-format"></select>
-          <select id="f-status"></select>
+      <div class="modal-side">
+        <div class="field">
+          <span class="label">Fecha y hora *</span>
+          <div class="dt">
+            <input type="date" id="f-date" required aria-label="Fecha">
+            <input type="time" id="f-time" value="10:00" aria-label="Hora">
+          </div>
         </div>
-      </div>
-      <div class="field full">
-        <label for="f-copy">Copy</label>
-        <textarea id="f-copy" placeholder="Texto de la publicación…"></textarea>
-        <div class="counter" id="copyCounter"></div>
-      </div>
-      <div class="field">
-        <label for="f-hashtags">Hashtags</label>
-        <input id="f-hashtags" placeholder="#marca #verano">
-      </div>
-      <div class="field">
-        <label for="f-link">Link</label>
-        <input type="url" id="f-link" placeholder="https://…">
-      </div>
-      <div class="field">
-        <label for="f-campaign">Campaña / pilar de contenido</label>
-        <input id="f-campaign" list="campaignList" placeholder="Ej: Black Friday">
-        <datalist id="campaignList"></datalist>
-      </div>
-      <div class="field">
-        <label for="f-owner">Responsable</label>
-        <input id="f-owner" list="ownerList" placeholder="Nombre">
-        <datalist id="ownerList"></datalist>
-      </div>
-      <div class="field full">
-        <label for="f-media">Imagen / material gráfico (URL)</label>
-        <input type="url" id="f-media" placeholder="https://… (Drive, Canva, imagen)">
-        <img id="mediaPreview" class="preview-img hidden" alt="Vista previa">
-      </div>
-      <div class="field full">
-        <label for="f-notes">Notas internas</label>
-        <textarea id="f-notes" style="min-height:60px" placeholder="Indicaciones para diseño, aprobaciones, pauta…"></textarea>
+        <div class="field">
+          <span class="label">Temática</span>
+          <div class="temas" id="temaPick"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-format">Formato</label>
+            <select id="f-format"></select>
+          </div>
+          <div class="field">
+            <label for="f-status">Estado</label>
+            <select id="f-status"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-campaign">Capítulo / persona</label>
+          <input id="f-campaign" list="campaignList" placeholder="Ej: Cap. 3 · María José">
+          <datalist id="campaignList"></datalist>
+        </div>
+        <div class="field">
+          <label for="f-owner">Responsable</label>
+          <input id="f-owner" list="ownerList" placeholder="Nombre">
+          <datalist id="ownerList"></datalist>
+        </div>
+        <div class="field">
+          <label for="f-media">Material gráfico (URL)</label>
+          <input type="url" id="f-media" placeholder="Drive, Canva o imagen">
+          <img id="mediaPreview" class="preview-img hidden" alt="Vista previa del material">
+        </div>
       </div>
     </div>
     <div class="modal-foot">
@@ -269,23 +438,23 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
       <button type="button" class="btn hidden" id="copyBtn">Copiar texto</button>
       <span class="spacer"></span>
       <button type="button" class="btn" data-close>Cancelar</button>
-      <button type="submit" class="btn primary">Guardar</button>
+      <button type="submit" class="btn ink">Guardar</button>
     </div>
   </form>
 </div>
 
 <!-- Modal menú -->
 <div class="backdrop hidden" id="menuModal">
-  <div class="modal" style="max-width:460px">
-    <div class="modal-head"><h2>Datos de la grilla</h2><button type="button" class="btn icon" data-close>✕</button></div>
-    <div class="modal-body" style="grid-template-columns:1fr">
-      <p class="hint" style="margin:0">Las publicaciones se guardan en este navegador. Exporta un respaldo en JSON para moverlas a otro equipo o compartirlas.</p>
-      <button class="btn" id="exportJson">⬇ Exportar respaldo (JSON)</button>
-      <button class="btn" id="importJson">⬆ Importar respaldo (JSON)</button>
-      <button class="btn" id="exportCsv">⬇ Exportar mes visible (CSV / Excel)</button>
-      <button class="btn" id="printBtn">🖨 Imprimir / PDF del mes</button>
-      <button class="btn" id="themeBtn">🌓 Cambiar tema claro/oscuro</button>
-      <button class="btn danger" id="clearAll">Borrar todas las publicaciones</button>
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><h2>Datos y ajustes<small>Respaldo, exportación y tema</small></h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></div>
+    <div class="modal-main" style="border-top:1px solid var(--line-soft); gap:8px">
+      <p class="hint" style="margin-bottom:8px">Las publicaciones se guardan en este navegador. Exporta un respaldo para moverlas a otro equipo o compartirlas.</p>
+      <button class="btn block" id="exportJson">⬇&nbsp; Exportar respaldo (JSON)</button>
+      <button class="btn block" id="importJson">⬆&nbsp; Importar respaldo (JSON)</button>
+      <button class="btn block" id="exportCsv">⬇&nbsp; Exportar mes visible (CSV / Excel)</button>
+      <button class="btn block" id="printBtn">⎙&nbsp; Imprimir o guardar PDF del mes</button>
+      <button class="btn block" id="themeBtn">◐&nbsp; Cambiar tema claro / oscuro</button>
+      <button class="btn block danger" id="clearAll">Borrar todas las publicaciones</button>
       <input type="file" id="fileInput" accept="application/json,.json" class="hidden">
     </div>
   </div>
@@ -295,14 +464,21 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 (() => {
   // ---------------- configuración
   const NETWORKS = {
-    instagram: { name: 'Instagram', color: '#e1306c', limit: 2200 },
-    facebook:  { name: 'Facebook',  color: '#1877f2', limit: 63206 },
-    x:         { name: 'X',         color: '#3a3f4b', limit: 280 },
-    linkedin:  { name: 'LinkedIn',  color: '#0a66c2', limit: 3000 },
-    tiktok:    { name: 'TikTok',    color: '#00b2a9', limit: 2200 },
-    youtube:   { name: 'YouTube',   color: '#ff0000', limit: 5000 },
-    threads:   { name: 'Threads',   color: '#7b5cff', limit: 500 },
-    whatsapp:  { name: 'WhatsApp',  color: '#25d366', limit: 700 },
+    instagram: { name: 'Instagram', abbr: 'IG', limit: 2200 },
+    facebook:  { name: 'Facebook',  abbr: 'f',  limit: 63206 },
+    x:         { name: 'X',         abbr: 'X',  limit: 280 },
+    linkedin:  { name: 'LinkedIn',  abbr: 'in', limit: 3000 },
+    tiktok:    { name: 'TikTok',    abbr: 'TT', limit: 2200 },
+    youtube:   { name: 'YouTube',   abbr: 'YT', limit: 5000 },
+    threads:   { name: 'Threads',   abbr: '@',  limit: 500 },
+    whatsapp:  { name: 'WhatsApp',  abbr: 'WA', limit: 700 },
+  };
+  const TEMAS = {
+    emprendimiento: { name: 'Emprendimiento', v: '--tema-emprendimiento' },
+    deporte:        { name: 'Deporte',        v: '--tema-deporte' },
+    social:         { name: 'Social',         v: '--tema-social' },
+    inclusion:      { name: 'Pobreza e inclusión', v: '--tema-inclusion' },
+    '':             { name: 'Sin temática',   v: '--tema-none' },
   };
   const FORMATS = ['Post', 'Carrusel', 'Reel', 'Historia', 'Video', 'Live', 'Artículo', 'Encuesta'];
   const STATUSES = {
@@ -312,44 +488,51 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
   const STORE = 'grilla-redes:v1';
   const PREFS = 'grilla-redes:prefs';
 
-  // ---------------- estado
+  // ---------------- utilidades
   const $ = (s) => document.querySelector(s);
   const pad = (n) => String(n).padStart(2, '0');
   const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const temaVar = (t) => `var(${(TEMAS[t] || TEMAS['']).v})`;
+  const netBadge = (n, sm) => NETWORKS[n] ? `<span class="net ${sm ? 'sm' : ''}" title="${NETWORKS[n].name}">${NETWORKS[n].abbr}</span>` : '';
 
   function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
   function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 
+  // ---------------- estado
   const now = new Date();
+  const todayKey = ymd(now);
   let posts = safeGet(STORE, null);
   if (!Array.isArray(posts)) posts = seed();
-  const prefs = Object.assign({ view: window.innerWidth < 760 ? 'agenda' : 'month', nets: Object.keys(NETWORKS), theme: '' }, safeGet(PREFS, {}));
+  posts.forEach((p) => { if (!(p.tematica in TEMAS)) p.tematica = ''; });
+  const prefs = Object.assign({ view: window.innerWidth < 760 ? 'agenda' : 'month', nets: [], temas: [], theme: '' }, safeGet(PREFS, {}));
+  // versiones anteriores guardaban todas las redes como "activas": un filtro vacío significa "todas"
+  if (prefs.nets.length === Object.keys(NETWORKS).length) prefs.nets = [];
   let cursor = new Date(now.getFullYear(), now.getMonth(), 1);
   let editingId = null;
   let formNets = [];
+  let formTema = '';
 
-  function save() {
-    if (!safeSet(STORE, posts)) toast('⚠ No se pudo guardar en este navegador. Exporta un respaldo.');
-  }
+  function save() { if (!safeSet(STORE, posts)) toast('No se pudo guardar en este navegador. Exporta un respaldo.'); }
   function savePrefs() { safeSet(PREFS, prefs); }
 
   function seed() {
-    const b = new Date(now.getFullYear(), now.getMonth(), 1);
-    const d = (day) => ymd(new Date(b.getFullYear(), b.getMonth(), day));
+    const d = (day) => ymd(new Date(now.getFullYear(), now.getMonth(), day));
     return [
-      { id: uid(), networks: ['instagram', 'facebook'], title: 'Ejemplo: lanzamiento de campaña', date: d(3), time: '10:00', format: 'Carrusel', status: 'aprobado',
-        copy: '¡Llegó lo que estabas esperando! 🎉 Conoce nuestra nueva colección.', hashtags: '#lanzamiento #nuevo', link: 'https://ejemplo.com', campaign: 'Lanzamiento', owner: 'Equipo', media: '', notes: 'Publicación de ejemplo: edítala o elimínala.' },
-      { id: uid(), networks: ['linkedin'], title: 'Ejemplo: artículo de marca empleadora', date: d(9), time: '09:00', format: 'Artículo', status: 'borrador',
-        copy: 'Así trabajamos: 3 aprendizajes de nuestro equipo este año.', hashtags: '', link: '', campaign: 'Marca empleadora', owner: 'Equipo', media: '', notes: '' },
-      { id: uid(), networks: ['tiktok', 'instagram'], title: 'Ejemplo: reel detrás de cámaras', date: d(16), time: '19:30', format: 'Reel', status: 'idea',
-        copy: '', hashtags: '#backstage', link: '', campaign: 'Lanzamiento', owner: '', media: '', notes: '' },
+      { id: uid(), networks: ['instagram', 'facebook'], tematica: 'emprendimiento', title: 'Perdió su empresa. Armó otra.', date: d(4), time: '10:00', format: 'Carrusel', status: 'aprobado',
+        copy: 'A los 52 cerró la panadería que tuvo por veinte años. Hoy hornea para tres colegios de su barrio.', hashtags: '#SegundasOportunidades', link: '', campaign: 'Cap. 1', owner: 'Equipo', media: '', notes: 'Publicación de ejemplo: edítala o elimínala.' },
+      { id: uid(), networks: ['instagram', 'tiktok'], tematica: 'deporte', title: 'Volvió a correr a los 58', date: d(11), time: '19:30', format: 'Reel', status: 'borrador',
+        copy: 'Volvió a empezar a los 58. Ahora entrena a otros.', hashtags: '', link: '', campaign: 'Cap. 2', owner: '', media: '', notes: '' },
+      { id: uid(), networks: ['linkedin'], tematica: 'social', title: 'Hoy tiene su propio taller', date: d(18), time: '09:00', format: 'Artículo', status: 'idea',
+        copy: '', hashtags: '', link: '', campaign: 'Cap. 3', owner: '', media: '', notes: '' },
+      { id: uid(), networks: ['youtube', 'instagram', 'facebook'], tematica: 'inclusion', title: 'Estreno del capítulo 4', date: d(24), time: '20:00', format: 'Video', status: 'programado',
+        copy: 'Nuevo capítulo de Segundas Oportunidades.', hashtags: '#SegundasOportunidades', link: '', campaign: 'Cap. 4', owner: 'Equipo', media: '', notes: '' },
     ];
   }
 
-  // ---------------- tema
   function applyTheme() {
     if (prefs.theme) document.documentElement.setAttribute('data-theme', prefs.theme);
     else document.documentElement.removeAttribute('data-theme');
@@ -357,98 +540,90 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 
   // ---------------- filtros
   function buildFilters() {
-    $('#netFilters').innerHTML = Object.entries(NETWORKS).map(([k, n]) =>
-      `<span class="chip ${prefs.nets.includes(k) ? '' : 'off'}" data-net="${k}"><span class="dot" style="background:${n.color}"></span>${n.name}</span>`).join('');
+    $('#netFilters').innerHTML = `<span class="lbl">Redes</span>` + Object.entries(NETWORKS).map(([k, n]) =>
+      `<button class="chip ${prefs.nets.includes(k) ? 'on' : ''}" data-net="${k}" aria-pressed="${prefs.nets.includes(k)}">${netBadge(k)}${n.name}</button>`).join('');
+    $('#temaFilters').innerHTML = `<span class="lbl">Temática</span>` + Object.entries(TEMAS).filter(([k]) => k).map(([k, t]) =>
+      `<button class="chip tema ${prefs.temas.length && !prefs.temas.includes(k) ? 'off' : ''}" data-tema="${k}" aria-pressed="${prefs.temas.includes(k)}"><span class="tdot" style="--c:${temaVar(k)}"></span>${t.name}</button>`).join('');
+    const cur = $('#statusFilter').value;
     $('#statusFilter').innerHTML = '<option value="">Todos los estados</option>' +
       Object.entries(STATUSES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    $('#statusFilter').value = cur;
   }
   function visiblePosts() {
     const q = $('#search').value.trim().toLowerCase();
     const st = $('#statusFilter').value;
     return posts.filter((p) =>
-      p.networks.some((n) => prefs.nets.includes(n)) &&
+      (!prefs.nets.length || p.networks.some((n) => prefs.nets.includes(n))) &&
+      (!prefs.temas.length || prefs.temas.includes(p.tematica)) &&
       (!st || p.status === st) &&
       (!q || [p.title, p.copy, p.campaign, p.owner, p.hashtags, p.notes].join(' ').toLowerCase().includes(q))
     ).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   }
-  function byDate(list) {
-    const m = {};
-    for (const p of list) (m[p.date] ||= []).push(p);
-    return m;
-  }
 
   // ---------------- render
   function render() {
-    $('#monthLabel').textContent = cap(cursor.toLocaleDateString('es', { month: 'long', year: 'numeric' }));
+    const m = cursor.toLocaleDateString('es', { month: 'long' });
+    $('#monthLabel').innerHTML = `${m} <span class="yr">${cursor.getFullYear()}</span>`;
     document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', b.dataset.view === prefs.view));
     $('#monthView').classList.toggle('hidden', prefs.view !== 'month');
     $('#agendaView').classList.toggle('hidden', prefs.view !== 'agenda');
     const list = visiblePosts();
-    const map = byDate(list);
+    const map = {};
+    list.forEach((p) => (map[p.date] ||= []).push(p));
     prefs.view === 'month' ? renderMonth(map) : renderAgenda(map);
-
-    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
-    const inMonth = list.filter((p) => p.date.startsWith(monthKey));
-    const counts = {};
-    inMonth.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });
-    $('#stats').textContent = `${inMonth.length} publicaciones este mes` +
-      (inMonth.length ? ' · ' + Object.entries(counts).map(([k, v]) => `${v} ${STATUSES[k].toLowerCase()}`).join(' · ') : '');
+    renderSummary(list);
+    renderUpnext(list);
   }
 
-  function postColor(p) { return NETWORKS[p.networks[0]]?.color || 'var(--accent)'; }
-  function netDots(p) { return p.networks.map((n) => `<span class="dot" style="background:${NETWORKS[n]?.color}" title="${NETWORKS[n]?.name}"></span>`).join(''); }
-
   function renderMonth(map) {
-    const first = new Date(cursor);
-    const offset = (first.getDay() + 6) % 7; // semana parte el lunes
-    const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
-    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const offset = (cursor.getDay() + 6) % 7; // semana parte el lunes
+    const start = new Date(cursor.getFullYear(), cursor.getMonth(), 1 - offset);
+    const lastDay = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
     const cells = Math.ceil((offset + lastDay) / 7) * 7;
-    const todayKey = ymd(now);
-    const MAX = 4;
+    const MAX = 3;
     let html = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((d) => `<div class="dow">${d}</div>`).join('');
     for (let i = 0; i < cells; i++) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const key = ymd(d);
       const items = map[key] || [];
-      const cls = ['day', d.getMonth() !== cursor.getMonth() && 'other', key === todayKey && 'today'].filter(Boolean).join(' ');
+      const cls = ['day', d.getMonth() !== cursor.getMonth() && 'other', key === todayKey && 'today', i % 7 > 4 && 'wknd'].filter(Boolean).join(' ');
       html += `<div class="${cls}" data-date="${key}">
-        <div class="day-head"><span class="num">${d.getDate()}</span><button class="add" data-add="${key}" title="Agregar publicación">+</button></div>
+        <div class="day-head"><span class="num">${d.getDate()}</span><button class="add" data-add="${key}" title="Agregar publicación" aria-label="Agregar publicación el ${d.getDate()}">+</button></div>
         ${items.slice(0, MAX).map((p) => `
-          <div class="post" draggable="true" data-id="${p.id}" style="--c:${postColor(p)}" title="${esc(p.title)}">
+          <div class="post" draggable="true" data-id="${p.id}" style="--c:${temaVar(p.tematica)}" title="${esc(p.title)}">
             <span class="t">${esc(p.title)}</span>
-            <span class="m"><span class="nets">${netDots(p)}</span>${esc(p.time || '')} · ${esc(p.format)} <span class="st st-${p.status}">${STATUSES[p.status]}</span></span>
+            <span class="m"><span class="nets">${p.networks.map((n) => netBadge(n, true)).join('')}</span><span class="time">${esc(p.time || '')}</span><span class="mk mk-${p.status} sm-st" title="${STATUSES[p.status]}"></span></span>
           </div>`).join('')}
         ${items.length > MAX ? `<button class="more" data-more="${key}">+${items.length - MAX} más</button>` : ''}
       </div>`;
     }
-    $('#monthView').innerHTML = `<div class="cal">${html}</div>`;
+    $('#monthView').innerHTML = `<div class="cal">${html}</div><div class="st-legend">${Object.entries(STATUSES).map(([k, v]) => `<span><i class="mk mk-${k}"></i>${v}</span>`).join('')}</div>`;
   }
 
   function renderAgenda(map) {
-    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
+    const monthKey = ymd(cursor).slice(0, 7);
     const days = Object.keys(map).filter((k) => k.startsWith(monthKey)).sort();
-    const todayKey = ymd(now);
     if (!days.length) {
-      $('#agendaView').innerHTML = `<div class="empty">No hay publicaciones este mes con los filtros actuales.<br><br><button class="btn primary" data-add="${monthKey}-01">+ Crear la primera</button></div>`;
+      $('#agendaView').innerHTML = `<div class="empty"><div class="sym"></div><h4>nada agendado este mes</h4><p>O los filtros están ocultando lo que hay.</p><button class="btn primary" data-add="${monthKey}-01">＋ Crear publicación</button></div>`;
       return;
     }
     $('#agendaView').innerHTML = days.map((k) => {
-      const [y, m, d] = k.split('-').map(Number);
-      const label = cap(new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
-      return `<section class="ag-day ${k === todayKey ? 'today' : ''}" id="ag-${k}"><h3>${label}${k === todayKey ? ' · hoy' : ''}</h3>
+      const d = parse(k);
+      const wd = d.toLocaleDateString('es', { weekday: 'long' });
+      return `<section class="ag-day" id="ag-${k}">
+        <h3><span><b>${cap(wd)} ${d.getDate()}</b> de ${d.toLocaleDateString('es', { month: 'long' })}</span>${k === todayKey ? '<span class="todaytag">hoy</span>' : ''}</h3>
         ${map[k].map((p) => `
-          <div class="ag-item" data-id="${p.id}" style="--c:${postColor(p)}">
-            <div class="time">${esc(p.time || '—')}</div>
+          <div class="ag-item" data-id="${p.id}" style="--c:${temaVar(p.tematica)}">
+            <div class="time">${esc(p.time || '—')}<small>${esc(p.format)}</small></div>
             <div>
               <div class="title">${esc(p.title)}</div>
               ${p.copy ? `<div class="copy">${esc(p.copy)}</div>` : ''}
               <div class="tags">
-                ${p.networks.map((n) => `<span class="tag"><span class="dot" style="background:${NETWORKS[n]?.color}"></span>${NETWORKS[n]?.name}</span>`).join('')}
-                <span class="tag">${esc(p.format)}</span>
-                ${p.campaign ? `<span class="tag">🎯 ${esc(p.campaign)}</span>` : ''}
-                ${p.owner ? `<span class="tag">👤 ${esc(p.owner)}</span>` : ''}
-                ${p.link ? `<span class="tag">🔗 link</span>` : ''}
+                ${p.networks.map((n) => `<span class="tag">${netBadge(n, true)}${NETWORKS[n]?.name}</span>`).join('')}
+                ${p.tematica ? `<span class="tag plain"><span class="tdot" style="--c:${temaVar(p.tematica)}"></span>${TEMAS[p.tematica].name}</span>` : ''}
+                ${p.campaign ? `<span class="tag plain">${esc(p.campaign)}</span>` : ''}
+                ${p.owner ? `<span class="tag plain">👤 ${esc(p.owner)}</span>` : ''}
+                ${p.link ? `<span class="tag plain">🔗 link</span>` : ''}
               </div>
             </div>
             <span class="st st-${p.status}">${STATUSES[p.status]}</span>
@@ -457,24 +632,52 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     }).join('');
   }
 
+  function renderSummary(list) {
+    const monthKey = ymd(cursor).slice(0, 7);
+    const inMonth = list.filter((p) => p.date.startsWith(monthKey));
+    const byTema = {}, bySt = {};
+    inMonth.forEach((p) => { byTema[p.tematica] = (byTema[p.tematica] || 0) + 1; bySt[p.status] = (bySt[p.status] || 0) + 1; });
+    const done = (bySt.programado || 0) + (bySt.publicado || 0);
+    const temas = Object.keys(TEMAS).filter((k) => byTema[k]);
+    $('#summary').innerHTML = `
+      <h3>Resumen <small>${cursor.toLocaleDateString('es', { month: 'long' })}</small></h3>
+      <div class="big">${inMonth.length}</div>
+      <div class="big-sub">${inMonth.length === 1 ? 'publicación' : 'publicaciones'} · ${done} ${done === 1 ? 'lista' : 'listas'} para salir</div>
+      ${inMonth.length ? `
+        <div class="bars">${temas.map((k) => `<span style="--c:${temaVar(k)};width:${byTema[k] / inMonth.length * 100}%" title="${TEMAS[k].name}"></span>`).join('')}</div>
+        <div class="legend">${temas.map((k) => `<div><span class="tdot" style="--c:${temaVar(k)}"></span>${TEMAS[k].name}<b>${byTema[k]}</b></div>`).join('')}</div>
+        <div class="statusgrid">${Object.entries(STATUSES).map(([k, v]) => `<div><i class="mk mk-${k}"></i>${v}<b>${bySt[k] || 0}</b></div>`).join('')}</div>` : ''}`;
+  }
+
+  function renderUpnext(list) {
+    const next = list.filter((p) => p.date >= todayKey && p.status !== 'publicado').slice(0, 5);
+    $('#upnext').innerHTML = next.length ? next.map((p) => {
+      const d = parse(p.date);
+      return `<div class="up" data-id="${p.id}" style="--c:${temaVar(p.tematica)}">
+        <div class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString('es', { month: 'short' }).replace('.', '')}</span></div>
+        <div style="min-width:0"><div class="tt">${esc(p.title)}</div><div class="mm">${p.networks.map((n) => netBadge(n, true)).join('')}<span>${esc(p.time || '')}</span> · <span>${STATUSES[p.status]}</span></div></div>
+      </div>`;
+    }).join('') : '<p class="hint">No hay publicaciones pendientes.</p>';
+  }
+
   // ---------------- formulario
   function buildFormOptions() {
     $('#f-format').innerHTML = FORMATS.map((f) => `<option>${f}</option>`).join('');
     $('#f-status').innerHTML = Object.entries(STATUSES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   }
-  function renderNetPick() {
+  function renderPicks() {
     $('#netPick').innerHTML = Object.entries(NETWORKS).map(([k, n]) =>
-      `<span class="chip ${formNets.includes(k) ? 'on' : ''}" data-pick="${k}"><span class="dot" style="background:${n.color}"></span>${n.name}</span>`).join('');
+      `<button type="button" class="chip ${formNets.includes(k) ? 'on' : ''}" data-pick="${k}" aria-pressed="${formNets.includes(k)}">${netBadge(k)}${n.name}</button>`).join('');
+    $('#temaPick').innerHTML = Object.entries(TEMAS).map(([k, t]) =>
+      `<button type="button" class="${formTema === k ? 'on' : ''}" data-tpick="${k}" style="--c:${temaVar(k)}" aria-pressed="${formTema === k}"><span class="tdot"></span>${t.name}</button>`).join('');
     updateCounter();
   }
   function updateCounter() {
     const len = [...($('#f-copy').value + ($('#f-hashtags').value ? '\n\n' + $('#f-hashtags').value : ''))].length;
-    const parts = [`${len} caracteres`];
-    formNets.forEach((n) => {
+    $('#copyCounter').innerHTML = `<span>${len} caracteres</span>` + formNets.map((n) => {
       const lim = NETWORKS[n].limit;
-      parts.push(`<span class="${len > lim ? 'over' : ''}">${NETWORKS[n].name}: ${len}/${lim}</span>`);
-    });
-    $('#copyCounter').innerHTML = parts.join(' · ');
+      return `<span class="${len > lim ? 'over' : ''}">${NETWORKS[n].name} ${len}/${lim}</span>`;
+    }).join('');
   }
   function updatePreview() {
     const url = $('#f-media').value.trim();
@@ -491,10 +694,11 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
   function openPost(id, date) {
     const p = id ? posts.find((x) => x.id === id) : null;
     editingId = p ? p.id : null;
-    $('#modalTitle').textContent = p ? 'Editar publicación' : 'Nueva publicación';
+    $('#modalTitle').innerHTML = p ? 'Editar publicación<small>Los cambios se guardan al presionar Guardar.</small>' : 'Nueva publicación<small>Completa lo esencial; el resto puede esperar.</small>';
     formNets = p ? [...p.networks] : [];
+    formTema = p?.tematica || '';
     $('#f-title').value = p?.title || '';
-    $('#f-date').value = p?.date || date || ymd(now);
+    $('#f-date').value = p?.date || date || todayKey;
     $('#f-time').value = p?.time ?? '10:00';
     $('#f-format').value = p?.format || 'Post';
     $('#f-status').value = p?.status || 'idea';
@@ -506,30 +710,33 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     $('#f-media').value = p?.media || '';
     $('#f-notes').value = p?.notes || '';
     ['#deleteBtn', '#dupBtn', '#copyBtn'].forEach((s) => $(s).classList.toggle('hidden', !p));
-    fillDatalists();
-    renderNetPick();
-    updatePreview();
+    fillDatalists(); renderPicks(); updatePreview();
     $('#postModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
     setTimeout(() => $('#f-title').focus(), 30);
   }
-  function closeModals() { document.querySelectorAll('.backdrop').forEach((m) => m.classList.add('hidden')); }
+  function closeModals() {
+    document.querySelectorAll('.backdrop').forEach((m) => m.classList.add('hidden'));
+    document.body.style.overflow = '';
+  }
 
   $('#postForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!formNets.length) { toast('Selecciona al menos una red social'); return; }
+    if (!formNets.length) { toast('Elige al menos una red'); return; }
     const data = {
-      networks: formNets, title: $('#f-title').value.trim(), date: $('#f-date').value, time: $('#f-time').value,
+      networks: formNets, tematica: formTema, title: $('#f-title').value.trim(), date: $('#f-date').value, time: $('#f-time').value,
       format: $('#f-format').value, status: $('#f-status').value, copy: $('#f-copy').value, hashtags: $('#f-hashtags').value.trim(),
       link: $('#f-link').value.trim(), campaign: $('#f-campaign').value.trim(), owner: $('#f-owner').value.trim(),
       media: $('#f-media').value.trim(), notes: $('#f-notes').value, updatedAt: new Date().toISOString(),
     };
+    const wasEditing = !!editingId;
     if (editingId) Object.assign(posts.find((p) => p.id === editingId), data);
     else posts.push({ id: uid(), createdAt: data.updatedAt, ...data });
     save();
-    const [y, m] = data.date.split('-').map(Number);
-    cursor = new Date(y, m - 1, 1);
+    const d = parse(data.date);
+    cursor = new Date(d.getFullYear(), d.getMonth(), 1);
     closeModals(); render();
-    toast(editingId ? 'Publicación actualizada' : 'Publicación agendada');
+    toast(wasEditing ? 'Publicación actualizada' : 'Publicación agendada');
   });
   $('#deleteBtn').onclick = () => {
     if (!confirm('¿Eliminar esta publicación?')) return;
@@ -537,8 +744,8 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
   };
   $('#dupBtn').onclick = () => {
     const src = posts.find((p) => p.id === editingId);
-    const copy = { ...src, id: uid(), title: src.title + ' (copia)', status: 'borrador', createdAt: new Date().toISOString() };
-    posts.push(copy); save(); render(); openPost(copy.id); toast('Duplicada: ajusta fecha y guarda');
+    const copy = { ...src, networks: [...src.networks], id: uid(), title: src.title + ' (copia)', status: 'borrador', createdAt: new Date().toISOString() };
+    posts.push(copy); save(); render(); openPost(copy.id); toast('Duplicada: ajusta la fecha y guarda');
   };
   $('#copyBtn').onclick = async () => {
     const text = [$('#f-copy').value, $('#f-hashtags').value, $('#f-link').value].filter(Boolean).join('\n\n');
@@ -548,25 +755,36 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     const c = e.target.closest('[data-pick]'); if (!c) return;
     const k = c.dataset.pick;
     formNets = formNets.includes(k) ? formNets.filter((x) => x !== k) : [...formNets, k];
-    renderNetPick();
+    renderPicks();
+  });
+  $('#temaPick').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-tpick]'); if (!c) return;
+    formTema = c.dataset.tpick; renderPicks();
   });
   $('#f-copy').addEventListener('input', updateCounter);
   $('#f-hashtags').addEventListener('input', updateCounter);
   $('#f-media').addEventListener('input', updatePreview);
 
   // ---------------- eventos generales
-  $('#prev').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); render(); };
-  $('#next').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); render(); };
+  const goMonth = (delta) => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1); render(); };
+  $('#prev').onclick = () => goMonth(-1);
+  $('#next').onclick = () => goMonth(1);
   $('#today').onclick = () => { cursor = new Date(now.getFullYear(), now.getMonth(), 1); render(); };
   $('#newPost').onclick = () => {
     const sameMonth = cursor.getFullYear() === now.getFullYear() && cursor.getMonth() === now.getMonth();
-    openPost(null, sameMonth ? ymd(now) : ymd(cursor));
+    openPost(null, sameMonth ? todayKey : ymd(cursor));
   };
   $('#viewSeg').onclick = (e) => { const b = e.target.closest('[data-view]'); if (!b) return; prefs.view = b.dataset.view; savePrefs(); render(); };
   $('#netFilters').onclick = (e) => {
     const c = e.target.closest('[data-net]'); if (!c) return;
     const k = c.dataset.net;
     prefs.nets = prefs.nets.includes(k) ? prefs.nets.filter((x) => x !== k) : [...prefs.nets, k];
+    savePrefs(); buildFilters(); render();
+  };
+  $('#temaFilters').onclick = (e) => {
+    const c = e.target.closest('[data-tema]'); if (!c) return;
+    const k = c.dataset.tema;
+    prefs.temas = prefs.temas.includes(k) ? prefs.temas.filter((x) => x !== k) : [...prefs.temas, k];
     savePrefs(); buildFilters(); render();
   };
   $('#statusFilter').onchange = render;
@@ -577,10 +795,9 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     const add = e.target.closest('[data-add]'); if (add) { openPost(null, add.dataset.add); return; }
     const more = e.target.closest('[data-more]');
     if (more) { prefs.view = 'agenda'; savePrefs(); render(); document.getElementById('ag-' + more.dataset.more)?.scrollIntoView({ behavior: 'smooth' }); return; }
-    const item = e.target.closest('.post, .ag-item'); if (item) { openPost(item.dataset.id); return; }
+    const item = e.target.closest('.post, .ag-item, .up'); if (item) { openPost(item.dataset.id); return; }
     const day = e.target.closest('.day');
     if (day && window.innerWidth < 760) {
-      // en móvil: tocar un día lleva a la lista o crea publicación
       const k = day.dataset.date;
       if (posts.some((p) => p.date === k)) { prefs.view = 'agenda'; render(); document.getElementById('ag-' + k)?.scrollIntoView(); }
       else openPost(null, k);
@@ -592,32 +809,36 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModals();
-    if (e.target.matches('input, textarea, select')) return;
-    if (e.key === 'ArrowLeft') $('#prev').click();
-    if (e.key === 'ArrowRight') $('#next').click();
+    if (e.target.matches('input, textarea, select') || !$('#postModal').classList.contains('hidden')) return;
+    if (e.key === 'ArrowLeft') goMonth(-1);
+    if (e.key === 'ArrowRight') goMonth(1);
     if (e.key === 'n') { e.preventDefault(); $('#newPost').click(); }
   });
 
   // ---------------- arrastrar y soltar (reprogramar)
   let dragId = null;
-  $('#monthView').addEventListener('dragstart', (e) => {
+  const mv = $('#monthView');
+  mv.addEventListener('dragstart', (e) => {
     const p = e.target.closest('.post'); if (!p) return;
     dragId = p.dataset.id; p.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', dragId);
   });
-  $('#monthView').addEventListener('dragend', (e) => { e.target.closest('.post')?.classList.remove('dragging'); });
-  $('#monthView').addEventListener('dragover', (e) => {
+  mv.addEventListener('dragend', (e) => { e.target.closest('.post')?.classList.remove('dragging'); document.querySelectorAll('.day.drop').forEach((x) => x.classList.remove('drop')); });
+  mv.addEventListener('dragover', (e) => {
     const d = e.target.closest('.day'); if (!d || !dragId) return;
     e.preventDefault();
     document.querySelectorAll('.day.drop').forEach((x) => x !== d && x.classList.remove('drop'));
     d.classList.add('drop');
   });
-  $('#monthView').addEventListener('dragleave', (e) => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('drop'); });
-  $('#monthView').addEventListener('drop', (e) => {
+  mv.addEventListener('dragleave', (e) => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('drop'); });
+  mv.addEventListener('drop', (e) => {
     const d = e.target.closest('.day'); if (!d || !dragId) return;
     e.preventDefault();
     const p = posts.find((x) => x.id === dragId);
-    if (p && p.date !== d.dataset.date) { p.date = d.dataset.date; p.updatedAt = new Date().toISOString(); save(); toast(`Reprogramada para el ${d.dataset.date.split('-').reverse().join('/')}`); }
+    if (p && p.date !== d.dataset.date) {
+      p.date = d.dataset.date; p.updatedAt = new Date().toISOString(); save();
+      toast(`Reprogramada para el ${parse(p.date).toLocaleDateString('es', { day: 'numeric', month: 'long' })}`);
+    }
     dragId = null; render();
   });
 
@@ -628,8 +849,8 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  $('#menuBtn').onclick = () => $('#menuModal').classList.remove('hidden');
-  $('#exportJson').onclick = () => download(`grilla-redes-${ymd(now)}.json`, JSON.stringify({ app: 'grilla-redes', version: 1, posts }, null, 2), 'application/json');
+  $('#menuBtn').onclick = () => { $('#menuModal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; };
+  $('#exportJson').onclick = () => download(`grilla-redes-${todayKey}.json`, JSON.stringify({ app: 'grilla-redes', version: 2, posts }, null, 2), 'application/json');
   $('#importJson').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -639,7 +860,7 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
       if (!Array.isArray(list)) throw new Error();
       const clean = list.filter((p) => p && p.date && p.title).map((p) => ({
         ...p, id: p.id || uid(), networks: (Array.isArray(p.networks) ? p.networks : []).filter((n) => NETWORKS[n]),
-        status: STATUSES[p.status] ? p.status : 'idea', format: p.format || 'Post',
+        tematica: p.tematica in TEMAS ? p.tematica : '', status: STATUSES[p.status] ? p.status : 'idea', format: p.format || 'Post',
       })).filter((p) => p.networks.length);
       const replace = confirm(`Se encontraron ${clean.length} publicaciones.\n\nAceptar = reemplazar la grilla actual\nCancelar = agregarlas a la grilla actual`);
       if (replace) posts = clean;
@@ -649,11 +870,11 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
     e.target.value = '';
   };
   $('#exportCsv').onclick = () => {
-    const monthKey = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}`;
+    const monthKey = ymd(cursor).slice(0, 7);
     const rows = posts.filter((p) => p.date.startsWith(monthKey)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    const cols = [['Fecha', 'date'], ['Hora', 'time'], ['Redes', (p) => p.networks.map((n) => NETWORKS[n].name).join(', ')], ['Formato', 'format'],
-      ['Estado', (p) => STATUSES[p.status]], ['Título', 'title'], ['Copy', 'copy'], ['Hashtags', 'hashtags'], ['Link', 'link'],
-      ['Campaña', 'campaign'], ['Responsable', 'owner'], ['Material', 'media'], ['Notas', 'notes']];
+    const cols = [['Fecha', 'date'], ['Hora', 'time'], ['Redes', (p) => p.networks.map((n) => NETWORKS[n].name).join(', ')], ['Temática', (p) => p.tematica ? TEMAS[p.tematica].name : ''],
+      ['Formato', 'format'], ['Estado', (p) => STATUSES[p.status]], ['Título', 'title'], ['Copy', 'copy'], ['Hashtags', 'hashtags'], ['Link', 'link'],
+      ['Capítulo / persona', 'campaign'], ['Responsable', 'owner'], ['Material', 'media'], ['Notas', 'notes']];
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const csv = [cols.map((c) => cell(c[0])).join(';'), ...rows.map((p) => cols.map(([, f]) => cell(typeof f === 'function' ? f(p) : p[f])).join(';'))].join('\r\n');
     download(`grilla-${monthKey}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
@@ -672,7 +893,7 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
   function toast(msg) {
     document.querySelector('.toast')?.remove();
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2400);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
   }
 
   // ---------------- inicio
